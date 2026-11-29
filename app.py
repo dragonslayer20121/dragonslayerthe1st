@@ -4,6 +4,7 @@ import os
 import random
 import re
 from datetime import datetime
+from functools import lru_cache
 from typing import Any
 
 import psycopg
@@ -89,7 +90,7 @@ a{color:inherit;text-decoration:none}
 .ds-rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);font-size:13px}
 .ds-rank-row:last-child{border-bottom:0}.ds-rank-num{color:var(--accent);font-weight:950}.ds-rank-score{font-weight:950;color:#fff;font-variant-numeric:tabular-nums}
 .ds-switch-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
-@media(max-width:640px){.ds-shell{width:calc(100% - 22px)}.ds-hero{padding:48px 5px 36px}.ds-nav{align-items:flex-start}.ds-clockbar{right:8px;bottom:8px}.ds-hero p{font-size:13px}}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}::selection{background:var(--accent);color:#08090d}.ds-navlinks a{transition:background .18s ease,border-color .18s ease,color .18s ease}.ds-navlinks a.active{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 65%,transparent);color:#fff}.ds-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}.ds-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important}.ds-btn,.ds-btn-outline{transition:transform .16s ease,filter .16s ease,background .16s ease}.ds-btn:hover,.ds-btn-outline:hover{transform:translateY(-1px);filter:brightness(1.08)}@media(max-width:640px){.ds-shell{width:calc(100% - 22px)}.q-grid{grid-template-columns:1fr!important}.ds-hero{padding:48px 5px 36px}.ds-nav{align-items:flex-start}.ds-clockbar{right:8px;bottom:8px}.ds-hero p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 """
@@ -106,6 +107,7 @@ def db_connect():
         raise RuntimeError("DATABASE_URL is not configured")
     return psycopg.connect(url, connect_timeout=8, sslmode="require")
 
+@lru_cache(maxsize=1)
 def ensure_table() -> None:
     with db_connect() as conn:
         conn.execute("""
@@ -129,18 +131,41 @@ def save_score(name: str, game: str, score: int, xp: int) -> None:
         )
 
 def read_scores(game: str | None = None) -> list[dict[str, Any]]:
+    """Return lifetime per-player totals rather than a misleading recent-1000 snapshot."""
     ensure_table()
     with db_connect() as conn:
         if game:
             rows = conn.execute(
-                "SELECT player_name,game,score,xp,created_at FROM global_leaderboard WHERE game=%s ORDER BY created_at DESC LIMIT 1000",
-                (game,),
+                """
+                SELECT MIN(player_name), %s, SUM(xp), MAX(score), MAX(created_at)
+                FROM global_leaderboard
+                WHERE game = %s
+                GROUP BY LOWER(player_name)
+                ORDER BY MAX(score) DESC, SUM(xp) DESC
+                LIMIT 100
+                """
+                , (game, game),
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT player_name,game,score,xp,created_at FROM global_leaderboard ORDER BY created_at DESC LIMIT 1000"
+                """
+                SELECT MIN(player_name), 'all', SUM(xp), MAX(score), MAX(created_at)
+                FROM global_leaderboard
+                GROUP BY LOWER(player_name)
+                ORDER BY SUM(xp) DESC, MAX(score) DESC
+                LIMIT 100
+                """
             ).fetchall()
-    return [{"player_name": r[0], "game": r[1], "score": r[2], "xp": r[3], "created_at": r[4].isoformat() if r[4] else None} for r in rows]
+    return [
+        {
+            "player_name": row[0],
+            "game": row[1],
+            "xp": int(row[2] or 0),
+            "score": int(row[3] or 0),
+            "created_at": row[4].isoformat() if row[4] else None,
+        }
+        for row in rows
+    ]
 
 def clean_name(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip())[:18]
@@ -191,7 +216,7 @@ def nav(active: str = "") -> None:
         with ui.row().classes("ds-navlinks"):
             items = [("MAIN HUB", "/"), ("WORLDS", "/anime-worlds"), ("SHADOW HUNT", "/shadow-hunt"), ("MINECRAFT", "/minecraft"), ("SETTINGS", "/settings"), ("HOW TO USE", "/how-to")]
             for label, href in items:
-                ui.link(label + (" ↗" if active != href else ""), href)
+                ui.link(label + (" ↗" if active != href else ""), href).classes("active" if active == href else "")
 
 def shell(active: str = "") -> None:
     add_theme_css()
@@ -218,7 +243,7 @@ def live_tools() -> None:
 
 def music_control() -> None:
     music = {"on": False}
-    button = ui.button("♫ MUSIC: OFF").classes("ds-btn-outline")
+    button = ui.button("♫ AMBIENCE: OFF").classes("ds-btn-outline")
     def toggle():
         music["on"] = not music["on"]
         if music["on"]:
@@ -238,10 +263,10 @@ def music_control() -> None:
               window.__dsMusic={ctx,master};
             })();
             """)
-            button.text = "♫ MUSIC: ON"
+            button.text = "♫ AMBIENCE: ON"
         else:
             ui.run_javascript("if(window.__dsMusic){window.__dsMusic.master.gain.setTargetAtTime(0,window.__dsMusic.ctx.currentTime,.15);window.setTimeout(()=>window.__dsMusic?.ctx.suspend(),250);}")
-            button.text = "♫ MUSIC: OFF"
+            button.text = "♫ AMBIENCE: OFF"
     button.on_click(toggle)
 
 def leaderboard_panel(mode: str = "all") -> None:
@@ -251,7 +276,7 @@ def leaderboard_panel(mode: str = "all") -> None:
                 ui.label("DRAGONSLAYER NETWORK").classes("ds-eyebrow")
                 ui.label("GLOBAL LEADERBOARD").classes("text-lg font-black tracking-widest")
             ui.button("↻ REFRESH", on_click=lambda: render_rows.refresh()).classes("ds-btn-outline")
-        ui.label("Players from every world. One shared ranking.").classes("text-xs text-grey-5")
+        ui.label("Lifetime totals across saved runs. One shared ranking.").classes("text-xs text-grey-5")
         @ui.refreshable
         def render_rows():
             try:
@@ -288,17 +313,19 @@ def api_leaderboard(game: str | None = Query(default=None)):
 
 @app.post("/api/leaderboard")
 def api_submit(payload: dict[str, Any]):
-    name = clean_name(payload.get("name"))
-    game = str(payload.get("game", "shadow-hunt")).strip()[:32]
+    """Accept only the supported game and calculate XP on the server."""
+    name = clean_name(payload.get('name'))
+    game = str(payload.get('game', 'shadow-hunt')).strip()
     try:
-        score, xp = int(payload.get("score", 0)), int(payload.get("xp", 0))
+        score = int(payload.get('score', 0))
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="Score and XP must be whole numbers")
-    if not name or not game or score < 0 or score > 999 or xp < 0 or xp > 10015:
-        raise HTTPException(status_code=400, detail="Invalid nickname or score")
+        raise HTTPException(status_code=400, detail="Score must be a whole number")
+    if not name or game != "shadow-hunt" or score < 0 or score > 999:
+        raise HTTPException(status_code=400, detail="Invalid nickname, game, or score")
+    earned_xp = score * 10 + 25
     try:
-        save_score(name, game, score, xp)
-        return {"ok": True}
+        save_score(name, game, score, earned_xp)
+        return {"ok": True, "xp": earned_xp}
     except Exception:
         raise HTTPException(status_code=503, detail="Leaderboard database is not connected yet")
 
