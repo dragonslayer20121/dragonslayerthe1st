@@ -178,7 +178,7 @@ def clean_name(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip())[:18]
 
 def theme_id() -> str:
-    value = app.storage.browser.get("world_theme", DEFAULT_THEME)
+    value = app.storage.user.get("world_theme", DEFAULT_THEME)
     return value if value in WORLD_BY_ID else DEFAULT_THEME
 
 def theme_color() -> str:
@@ -186,17 +186,17 @@ def theme_color() -> str:
 
 def set_theme(value: str) -> None:
     if value in WORLD_BY_ID:
-        app.storage.browser["world_theme"] = value
+        app.storage.user["world_theme"] = value
         ui.notify(f"{WORLD_BY_ID[value][1]} selected", color="positive")
         ui.navigate.to("/")
 
 def add_theme_css() -> None:
     color = theme_color()
-    preset = app.storage.browser.get("graphics_preset", "balanced")
-    reduced = bool(app.storage.browser.get("setting_reduced", False)) or preset == "low"
-    mist = bool(app.storage.browser.get("setting_mist", True)) and not reduced
-    scanlines = bool(app.storage.browser.get("setting_scanlines", True))
-    embers = bool(app.storage.browser.get("setting_embers", True)) and preset != "low"
+    preset = app.storage.user.get("graphics_preset", "balanced")
+    reduced = bool(app.storage.user.get("setting_reduced", False)) or preset == "low"
+    mist = bool(app.storage.user.get("setting_mist", True)) and not reduced
+    scanlines = bool(app.storage.user.get("setting_scanlines", True))
+    embers = bool(app.storage.user.get("setting_embers", True)) and preset != "low"
     extras = []
     if mist:
         extras.append('body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 25%,' + color + '22,transparent 40%),radial-gradient(ellipse at 80% 75%,' + color + '16,transparent 42%);animation:ds-mist 24s ease-in-out infinite alternate}')
@@ -487,17 +487,17 @@ def home_page():
                     ui.label("DAILY MISSIONS").classes("ds-eyebrow")
                     ui.label("TODAY'S QUESTS").classes("text-sm font-black")
                     quests = [("Visit the Worlds page","quest_worlds"),("Open Shadow Hunt","quest_hunt"),("Visit Minecraft","quest_minecraft")]
-                    progress = app.storage.browser.get("daily_quests", {})
+                    progress = app.storage.user.get("daily_quests", {})
                     for label, key in quests:
                         checked = bool(progress.get(key, False))
                         def mark(value, k=key):
-                            p = app.storage.browser.get("daily_quests", {})
-                            p[k] = value; app.storage.browser["daily_quests"] = p
+                            p = app.storage.user.get("daily_quests", {})
+                            p[k] = value; app.storage.user["daily_quests"] = p
                         ui.checkbox(label, value=checked, on_change=lambda e,k=key: mark(e.value))
                 with ui.card().classes("ds-card"):
                     ui.label("MILESTONES").classes("ds-eyebrow")
                     ui.label("ACHIEVEMENTS").classes("text-sm font-black")
-                    visits = app.storage.browser.get("hub_visits", [])
+                    visits = app.storage.user.get("hub_visits", [])
                     for label, threshold in [("FIRST STEP",1),("WORLD HOPPER",5),("MULTIVERSE EXPLORER",10)]:
                         ui.label(("✓  " if len(visits)>=threshold else "◇  ")+label).classes("text-xs text-grey-5")
                 with ui.card().classes("ds-card"):
@@ -555,7 +555,7 @@ def shadow_hunt_page():
             ui.label("Enter a nickname, start the hunt, and catch as many glowing orbs as you can.").classes("text-sm text-grey-5")
         with ui.card().classes("ds-card w-full"):
             name = ui.input("Player name", placeholder="Enter your player name", maxlength=18).classes("w-full")
-            stats = {"score":0,"time":30,"active":False,"name":""}
+            stats = {"score":0,"time":30,"active":False,"name":"","timer":None}
             with ui.row().classes("w-full justify-around"):
                 score_label = ui.label("SCORE: 0").classes("font-black")
                 time_label = ui.label("TIME: 30s").classes("font-black")
@@ -569,6 +569,8 @@ def shadow_hunt_page():
             def finish():
                 if not stats["active"]: return
                 stats["active"] = False
+                if stats["timer"] is not None:
+                    stats["timer"].cancel(); stats["timer"] = None
                 earned = stats["score"] * 10 + 25
                 message.text = f"HUNT COMPLETE · {stats['score']} ORBS · +{earned} XP"
                 orb.style("display:none")
@@ -602,7 +604,8 @@ def shadow_hunt_page():
                     stats["time"] -= 1
                     time_label.text = f"TIME: {stats['time']}s"
                     if stats["time"] <= 0: finish()
-                ui.timer(1.0, tick, once=False)
+                if stats["timer"] is not None: stats["timer"].cancel()
+                stats["timer"] = ui.timer(1.0, tick, once=False)
             ui.button("START HUNT", on_click=start_hunt).classes("ds-btn")
             ui.separator()
             board_title = ui.label("GLOBAL LEADERBOARD — TOP 10").classes("text-sm font-black tracking-widest")
@@ -662,18 +665,18 @@ def settings_page():
             ui.label("Choose how much animation you want. Your settings are saved in this browser.").classes("text-sm text-grey-5")
         with ui.card().classes("ds-card w-full"):
             ui.label("GRAPHICS PRESET").classes("ds-eyebrow")
-            preset = ui.radio(["LOW POWER","BALANCED","HIGH VISUALS"], value=str(app.storage.browser.get("graphics_preset","balanced")).upper().replace("LOW","LOW POWER").replace("HIGH","HIGH VISUALS")).props("inline")
-            embers = ui.switch("Ember particles", value=bool(app.storage.browser.get("setting_embers",True)))
-            mist = ui.switch("Animated mist", value=bool(app.storage.browser.get("setting_mist",True)))
-            scan = ui.switch("Scanline overlay", value=bool(app.storage.browser.get("setting_scanlines",True)))
-            reduced = ui.switch("Reduced motion", value=bool(app.storage.browser.get("setting_reduced",False)))
+            preset = ui.radio(["LOW POWER","BALANCED","HIGH VISUALS"], value={"low":"LOW POWER","balanced":"BALANCED","high":"HIGH VISUALS"}.get(str(app.storage.user.get("graphics_preset","balanced")),"BALANCED")).props("inline")
+            embers = ui.switch("Ember particles", value=bool(app.storage.user.get("setting_embers",True)))
+            mist = ui.switch("Animated mist", value=bool(app.storage.user.get("setting_mist",True)))
+            scan = ui.switch("Scanline overlay", value=bool(app.storage.user.get("setting_scanlines",True)))
+            reduced = ui.switch("Reduced motion", value=bool(app.storage.user.get("setting_reduced",False)))
             status = ui.label("")
             def save_settings():
-                app.storage.browser["graphics_preset"] = {"LOW POWER":"low","BALANCED":"balanced","HIGH VISUALS":"high"}.get(preset.value,"balanced")
-                app.storage.browser["setting_embers"] = embers.value
-                app.storage.browser["setting_mist"] = mist.value
-                app.storage.browser["setting_scanlines"] = scan.value
-                app.storage.browser["setting_reduced"] = reduced.value
+                app.storage.user["graphics_preset"] = {"LOW POWER":"low","BALANCED":"balanced","HIGH VISUALS":"high"}.get(preset.value,"balanced")
+                app.storage.user["setting_embers"] = embers.value
+                app.storage.user["setting_mist"] = mist.value
+                app.storage.user["setting_scanlines"] = scan.value
+                app.storage.user["setting_reduced"] = reduced.value
                 status.text = "SETTINGS SAVED IN THIS BROWSER."
                 ui.notify("Settings saved.", color="positive")
             def reset_settings():
