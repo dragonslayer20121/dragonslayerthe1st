@@ -553,10 +553,11 @@ def home_page():
             ui.label("●  THIS IS MY CORNER OF THE INTERNET").classes("ds-status")
             portal = ui.dialog()
             with portal, ui.card().classes("ds-card w-full"):
+                active_world = WORLD_BY_ID[theme_id()]
                 ui.label("A NEW POWER HAS AWAKENED").classes("ds-eyebrow")
-                ui.html("<h2 style='font-size:clamp(30px,6vw,56px);line-height:1.05;margin:12px 0'>ARISE,<br>SHADOW MONARCH</h2>")
-                ui.label("The portal is open. Your identities await beyond the shadows.").classes("text-sm text-grey-5")
-                ui.button("ENTER THE SHADOWS ↗", on_click=portal.close).classes("ds-btn")
+                ui.label(active_world[1]).classes("text-2xl font-black")
+                ui.label(active_world[2]).classes("text-sm text-grey-5")
+                ui.button("ENTER THIS WORLD ↗", on_click=portal.close).classes("ds-btn")
             ui.button("✦  OPEN CHARACTER PORTAL", on_click=lambda: (record_adventure("portal"), portal.open())).classes("ds-btn")
         with ui.card().classes("ds-card w-full"):
             ui.label("A QUICK NOTE // WORK IN PROGRESS").classes("ds-eyebrow")
@@ -635,9 +636,11 @@ def home_page():
             with share, ui.card().classes("ds-card"):
                 ui.label("SHARE THE HUB").classes("ds-eyebrow")
                 ui.label(HUB_URL).classes("text-sm")
+                ui.html(f'<img alt="QR code for DragonslayerThe1st" loading="lazy" style="display:block;width:min(220px,65vw);aspect-ratio:1;margin:14px auto;border-radius:12px;background:white;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=12&data={HUB_URL}">')
                 ui.button("COPY WEBSITE LINK", on_click=lambda: ui.run_javascript(f"navigator.clipboard.writeText({HUB_URL!r})")).classes("ds-btn")
                 ui.button("CLOSE", on_click=share.close).classes("ds-btn-outline")
             ui.button("SHARE WEBSITE ↗", on_click=share.open).classes("ds-btn-outline")
+        leaderboard_panel("all")
         native_footer()
     native_live_tools()
 
