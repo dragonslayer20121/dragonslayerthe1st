@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MinecraftPage from "./MinecraftPage";
 
 const pages = [
   { id: "home", label: "Main Hub", file: "index.html" },
@@ -16,29 +17,17 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="app-header">
-        <a className="brand" href="#" onClick={() => setActive("home")}>
-          DRAGON<span>SLAYER</span><small> // REACT EDITION</small>
-        </a>
+        <a className="brand" href="#" onClick={() => setActive("home")}>DRAGON<span>SLAYER</span><small> // REACT EDITION</small></a>
         <nav aria-label="Main pages">
           {pages.map(item => (
-            <button
-              key={item.id}
-              className={active === item.id ? "nav-button active" : "nav-button"}
-              onClick={() => setActive(item.id)}
-              type="button"
-            >
+            <button key={item.id} className={active === item.id ? "nav-button active" : "nav-button"} onClick={() => setActive(item.id)} type="button">
               {item.label}
             </button>
           ))}
         </nav>
       </header>
       <section className="page-frame" aria-label={page.label}>
-        <iframe
-          key={page.id}
-          title={page.label}
-          src={`/legacy/${page.file}`}
-          loading="eager"
-        />
+        {active === "minecraft" ? <MinecraftPage /> : <iframe key={page.id} title={page.label} src={`/legacy/${page.file}`} loading="eager" />}
       </section>
     </main>
   );
