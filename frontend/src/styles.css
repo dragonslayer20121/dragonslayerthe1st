@@ -245,7 +245,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .hero-panel{isolation:isolate}
 .hero-panel:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.23;background-image:url("/art/worlds/worlds.svg");background-size:400% 500%;background-position:var(--active-world-art-position,0% 0%);background-repeat:no-repeat;filter:saturate(.8);transform:scale(1.02);animation:hero-art-drift 34s ease-in-out infinite alternate}
 .hero-panel>*{position:relative;z-index:1}
-@keyframes hero-art-drift{from{transform:scale(1.02)}to{transform:scale(1.07)}}to{background-position:54% 52%;transform:scale(1.07)}}
+@keyframes hero-art-drift{from{transform:scale(1.02)}to{transform:scale(1.07)}}
 .app-shell[data-theme="shadow"]{--active-world-art-position:0% 0%}
 .app-shell[data-theme="naruto"]{--active-world-art-position:33.333333333333336% 0%}
 .app-shell[data-theme="black-clover"]{--active-world-art-position:66.66666666666667% 0%}
