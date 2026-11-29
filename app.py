@@ -399,8 +399,13 @@ a{color:inherit;text-decoration:none}
 .ds-clockbar{position:fixed;right:14px;bottom:13px;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:13px;background:#090a12df;backdrop-filter:blur(10px);font-size:11px;font-weight:800}
 .ds-bars{display:flex;align-items:center;gap:3px;height:22px}.ds-bars i{width:3px;height:8px;background:var(--accent);border-radius:5px;animation:ds-wave .8s ease-in-out infinite alternate}.ds-bars i:nth-child(2n){animation-delay:.2s}.ds-bars i:nth-child(3n){animation-delay:.4s}
 @keyframes ds-wave{to{height:20px;opacity:.45}}
-.ds-sidebar{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:60;background:#0d0a10f5;border-right:1px solid var(--line);padding:22px 15px;transform:translateX(-100%);transition:transform .2s;display:flex;flex-direction:column;gap:9px}
+.ds-sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:100;background:#0d0a10f5;border-right:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:22px 15px;transform:translateX(-105%);transition:transform .2s;display:flex;flex-direction:column;gap:9px;box-shadow:12px 0 45px #0008;backdrop-filter:blur(14px)}
 .ds-sidebar.open{transform:translateX(0)}.ds-sidebar .q-btn,.ds-sidebar a{justify-content:flex-start;width:100%}
+.ds-sidebar-title{font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:950;margin:10px 0}
+.ds-sidebar a{display:block;padding:12px 13px;border:1px solid var(--line);border-radius:10px;color:#eee;font-size:11px;font-weight:850;letter-spacing:.08em}
+.ds-sidebar a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ds-sidebar-backdrop{position:fixed;inset:0;background:#0008;z-index:99;display:none}
+.ds-sidebar-backdrop.open{display:block}
 .ds-game-arena{height:270px;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:16px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 18%,transparent),#090609 72%)}
 .ds-orb{position:absolute!important;min-width:54px!important;width:54px;height:54px;border-radius:50%!important;background:var(--accent)!important;color:#090609!important;font-size:23px!important;box-shadow:0 0 26px var(--accent)!important}
 .ds-rank{display:grid;grid-template-columns:42px 1fr auto;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:12px}
@@ -417,8 +422,10 @@ def native_nav(active: str = "") -> None:
     with ui.row().classes("ds-nav w-full items-center justify-between"):
         ui.html('<a class="ds-brand" href="/">DRAGON<span>SLAYER</span> // HUB</a>')
         with ui.row().classes("ds-links items-center"):
+            ui.button("☰ MENU", on_click=lambda: ui.run_javascript("document.getElementById('ds-sidebar').classList.add('open');document.getElementById('ds-sidebar-backdrop').classList.add('open')")).classes("ds-btn-outline")
             for label, path in [("MAIN HUB","/"),("WORLDS","/anime-worlds"),("SHADOW HUNT","/shadow-hunt"),("MINECRAFT","/minecraft"),("SETTINGS","/settings"),("HOW TO USE","/how-to")]:
                 ui.link(label, path).classes("active" if active == path else "")
+    ui.html('<div id="ds-sidebar-backdrop" class="ds-sidebar-backdrop" onclick="document.getElementById(\'ds-sidebar\').classList.remove(\'open\');this.classList.remove(\'open\')"></div><aside id="ds-sidebar" class="ds-sidebar"><div class="ds-sidebar-title">DRAGONSLAYER // NAVIGATION</div><a href="/">MAIN HUB</a><a href="/anime-worlds">WORLDS</a><a href="/shadow-hunt">SHADOW HUNT</a><a href="/minecraft">MINECRAFT</a><a href="/settings">SETTINGS</a><a href="/how-to">HOW TO USE</a><button class="q-btn ds-btn-outline" onclick="document.getElementById(\'ds-sidebar\').classList.remove(\'open\');document.getElementById(\'ds-sidebar-backdrop\').classList.remove(\'open\')">CLOSE MENU</button></aside>')
 
 def native_shell(active: str = ""):
     native_theme_css()
@@ -469,7 +476,7 @@ def native_sfx_button() -> None:
         b.text = "SFX: ON" if state["on"] else "SFX: OFF"
         ui.run_javascript(f"window.__dsSfxEnabled={str(state['on']).lower()}")
     b.on_click(toggle)
-    ui.run_javascript("window.__dsSfxEnabled=true")
+    ui.run_javascript("""(()=>{window.__dsSfxEnabled=true;if(window.__dsSfxBound)return;window.__dsSfxBound=true;document.addEventListener('click',e=>{if(!window.__dsSfxEnabled||!e.target.closest('button,a,.q-btn'))return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=window.__dsSfxContext||(window.__dsSfxContext=new C());if(c.state==='suspended')c.resume();const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(620,c.currentTime);o.frequency.exponentialRampToValueAtTime(390,c.currentTime+.045);g.gain.setValueAtTime(.025,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.055);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(e){}})})();""")
 
 
 def world_card(world: tuple, index: int) -> None:
