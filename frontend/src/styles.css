@@ -286,3 +286,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .app-shell[data-theme="tensura"] .awakening-react{background:radial-gradient(ellipse at 50% 45%,#075a50 0%,#061311 68%)}
 .app-shell[data-theme="bleach"] .awakening-react{background:radial-gradient(ellipse at 50% 45%,#123b80 0%,#070a12 68%)}
 @media(prefers-reduced-motion:reduce){.awakening-react,.awakening-react-inner{animation:none}}
+
+.share-react-card{min-height:300px}
+.share-react-url{margin:20px 0;padding:14px;border:1px solid #593044;border-radius:9px;background:#0b080d;color:#f1c3d0;font-size:12px;overflow-wrap:anywhere;user-select:all}
