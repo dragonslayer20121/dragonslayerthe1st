@@ -160,7 +160,23 @@ def set_theme(value: str) -> None:
 
 def add_theme_css() -> None:
     color = theme_color()
-    ui.add_head_html(CSS + f'<style>:root{{--accent:{color};--accent-soft:{color}24}}</style>')
+    preset = app.storage.browser.get("graphics_preset", "balanced")
+    reduced = bool(app.storage.browser.get("setting_reduced", False)) or preset == "low"
+    mist = bool(app.storage.browser.get("setting_mist", True)) and not reduced
+    scanlines = bool(app.storage.browser.get("setting_scanlines", True))
+    embers = bool(app.storage.browser.get("setting_embers", True)) and preset != "low"
+    extras = []
+    if mist:
+        extras.append('body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 25%,' + color + '22,transparent 40%),radial-gradient(ellipse at 80% 75%,' + color + '16,transparent 42%);animation:ds-mist 24s ease-in-out infinite alternate}')
+        extras.append('@keyframes ds-mist{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,1%,0) scale(1.05)}}')
+    if scanlines:
+        extras.append('body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 3px,#0000000a 4px);opacity:.28}')
+    if embers:
+        extras.append('.ds-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(' + color + '55 1px,transparent 1.5px);background-size:34px 34px;opacity:.13}')
+    if reduced:
+        extras.append('*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}')
+    settings_css = '<style>:root{--accent:' + color + ';--accent-soft:' + color + '24}' + ''.join(extras) + '</style>'
+    ui.add_head_html(CSS + settings_css + '<meta name="theme-color" content="' + color + '"><meta name="description" content="DragonslayerThe1st — Aayush’s personal hub for anime worlds, games, Minecraft and projects.">')
 
 def footer() -> None:
     with ui.column().classes("ds-footer w-full"):
@@ -503,6 +519,7 @@ def settings_page():
                 app.storage.browser["setting_"+key] = control.value
             message.set_text("Settings saved in this browser.")
             ui.notify("Settings saved", color="positive")
+            ui.navigate.to("/settings")
         with ui.row().classes("gap-3 mt-4"):
             ui.button("SAVE SETTINGS", on_click=save_settings).classes("ds-btn")
             ui.button("RESET TO BALANCED", on_click=lambda: (preset.set_value("balanced"), [switches[k].set_value(v) for k,v in {"embers":True,"mist":True,"scanlines":True,"reduced":False}.items()])).classes("ds-btn-outline")
