@@ -194,9 +194,10 @@ def adventure_progress() -> dict:
         data = {}
     if data.get("date") != today:
         data["date"] = today
-        data["daily"] = {"hunt": 0, "portal": 0}
+        data["daily"] = {"hunt": 0, "portal": 0, "visited_worlds": []}
     data.setdefault("visited", [])
-    data.setdefault("daily", {"hunt": 0, "portal": 0})
+    data.setdefault("daily", {"hunt": 0, "portal": 0, "visited_worlds": []})
+    data["daily"].setdefault("visited_worlds", [])
     data.setdefault("achievements", [])
     return data
 
@@ -207,15 +208,18 @@ def save_adventure(data: dict) -> None:
     if len(visited) >= 1: achievements.add("first-step")
     if len(visited) >= 5: achievements.add("world-hopper")
     if int(data.get("daily", {}).get("portal", 0)) >= 1: achievements.add("portal-walker")
-    if len(visited) >= 3 and int(data.get("daily", {}).get("hunt", 0)) >= 1 and int(data.get("daily", {}).get("portal", 0)) >= 1:
+    if len(data.get("daily", {}).get("visited_worlds", [])) >= 3 and int(data.get("daily", {}).get("hunt", 0)) >= 1 and int(data.get("daily", {}).get("portal", 0)) >= 1:
         achievements.add("daily-clear")
     data["achievements"] = sorted(achievements)
     app.storage.user["adventure_progress"] = data
 
 def record_adventure(kind: str, world: str | None = None) -> None:
     data = adventure_progress()
-    if world in WORLD_BY_ID and world not in data["visited"]:
-        data["visited"].append(world)
+    if world in WORLD_BY_ID:
+        if world not in data["visited"]:
+            data["visited"].append(world)
+        if world not in data["daily"]["visited_worlds"]:
+            data["daily"]["visited_worlds"].append(world)
     if kind in {"hunt", "portal"}:
         data["daily"][kind] = 1
     save_adventure(data)
@@ -569,7 +573,7 @@ def home_page():
                     ui.label("DAILY MISSIONS").classes("ds-eyebrow")
                     ui.label("TODAY'S QUESTS").classes("text-sm font-black")
                     progress = adventure_progress()
-                    visited_count = len(progress["visited"])
+                    visited_count = len(progress["daily"].get("visited_worlds", []))
                     hunt_done = bool(progress["daily"].get("hunt", 0))
                     portal_done = bool(progress["daily"].get("portal", 0))
                     for label, done, count in [
@@ -609,7 +613,7 @@ def home_page():
                         ui.label(name).classes("font-black")
                         ui.label(username).classes("text-xs text-grey-5")
                         if url:
-                            ui.button("VISIT PORTAL ↗", on_click=lambda u=url: ui.run_javascript(f"window.open({u!r},'_blank','noopener')")).classes("ds-btn-outline")
+                            ui.button("VISIT PORTAL ↗", on_click=lambda u=url: (record_adventure("portal"), ui.run_javascript(f"window.open({u!r},'_blank','noopener')"))).classes("ds-btn-outline")
                         else:
                             ui.label("LINK NOT ADDED").classes("ds-eyebrow")
                         ui.button("COPY USERNAME", on_click=lambda u=username: ui.run_javascript(f"navigator.clipboard.writeText({u!r})")).classes("ds-btn-outline")
