@@ -43,7 +43,8 @@ const portalCopy: Record<string,{title:string;kicker:string;description:string}>
   minecraft:{title:"MINECRAFT // VANILLA",kicker:"YOUR WORLD. YOUR RULES.",description:"Gather, craft, build, explore, and write your own survival story."},
   "berserk-guts":{title:"GUTS // THE BLACK SWORDSMAN",kicker:"THE STRUGGLE NEVER ENDS",description:"A dark fantasy world of hardship and unbreakable resolve."}
 };
-\ntype Page = "home" | "worlds" | "shadow" | "minecraft" | "settings" | "guide";
+
+type Page = "home" | "worlds" | "shadow" | "minecraft" | "settings" | "guide";
 const pages: {id:Page;label:string}[] = [
   {id:"home",label:"Main Hub"},{id:"worlds",label:"Worlds"},{id:"shadow",label:"Shadow Hunt"},
   {id:"minecraft",label:"Minecraft"},{id:"settings",label:"Settings"},{id:"guide",label:"How To Use"}
@@ -109,11 +110,16 @@ export default function App() {
  const [active,setActive]=useState<Page>(readPage);
  const [world,setWorld]=useState(()=>localStorage.getItem("identityHubTheme")||"shadow");
  const [settings,setSettings]=useState(readSettings);
- const [music,setMusic]=useState(()=>localStorage.getItem("dragonslayerMusic")==="on");\n const [sfx,setSfx]=useState(()=>localStorage.getItem("identityHubSfx")!=="off");\n const [portalOpen,setPortalOpen]=useState(false);\n const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>localStorage.getItem("dragonslayerSidebarCollapsed")==="on");
+ const [music,setMusic]=useState(()=>localStorage.getItem("dragonslayerMusic")==="on");
+ const [sfx,setSfx]=useState(()=>localStorage.getItem("identityHubSfx")!=="off");
+ const [portalOpen,setPortalOpen]=useState(false);
+ const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>localStorage.getItem("dragonslayerSidebarCollapsed")==="on");
  const [time,setTime]=useState(new Date());
  useEffect(()=>{const sync=()=>setActive(readPage());addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync);},[]);
  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
- useEffect(()=>{localStorage.setItem("dragonslayerTheme",world);localStorage.setItem("identityHubTheme",world);},[world]);\n useEffect(()=>{localStorage.setItem("identityHubSfx",sfx?"on":"off");},[sfx]);\n useEffect(()=>{localStorage.setItem("dragonslayerSidebarCollapsed",sidebarCollapsed?"on":"off");},[sidebarCollapsed]);
+ useEffect(()=>{localStorage.setItem("dragonslayerTheme",world);localStorage.setItem("identityHubTheme",world);},[world]);
+ useEffect(()=>{localStorage.setItem("identityHubSfx",sfx?"on":"off");},[sfx]);
+ useEffect(()=>{localStorage.setItem("dragonslayerSidebarCollapsed",sidebarCollapsed?"on":"off");},[sidebarCollapsed]);
  useEffect(()=>{localStorage.setItem("dragonslayerMusic",music?"on":"off");},[music]);
  useEffect(()=>{
    if(!music)return;
@@ -124,6 +130,7 @@ export default function App() {
  },[music]);
  const go=(p:Page)=>{location.hash=p;setActive(p);setPortalOpen(false);};
  const chooseWorld=(id:string)=>{setWorld(id);try{const v=JSON.parse(localStorage.getItem("dragonslayerVisited")||"[]");localStorage.setItem("dragonslayerVisited",JSON.stringify([...new Set([...v,id])]));}catch{}go(id==="minecraft"?"minecraft":"home");};
- const currentWorld=useMemo(()=>worlds.find(w=>w[0]===world)?.[1]??"SHADOW MONARCH",[world]);\n useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setPortalOpen(false);};addEventListener("keydown",onKey);return()=>removeEventListener("keydown",onKey);},[]);
+ const currentWorld=useMemo(()=>worlds.find(w=>w[0]===world)?.[1]??"SHADOW MONARCH",[world]);
+ useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setPortalOpen(false);};addEventListener("keydown",onKey);return()=>removeEventListener("keydown",onKey);},[]);
  return <main className={"app-shell "+(sidebarCollapsed?"sidebar-is-collapsed":"")}><header className="app-header"><button className="brand logo-portal" onClick={()=>setPortalOpen(true)}>DRAGON<span>SLAYER</span><small> // THE 1ST</small></button><nav className="app-nav">{pages.map(p=><button key={p.id} className={active===p.id?"nav-button active":"nav-button"} onClick={()=>go(p.id)}>{p.label}</button>)}</nav></header><div className="app-workspace"><aside className="react-sidebar"><button className="sidebar-collapse" onClick={()=>setSidebarCollapsed(!sidebarCollapsed)} aria-label="Toggle sidebar">{sidebarCollapsed?"»":"«"}</button><b>DRAGON SLAYER // HUB</b><small>AUDIO</small><button onClick={()=>setMusic(!music)}>♫ MUSIC: {music?"ON":"OFF"}</button><button onClick={()=>setSfx(!sfx)}>◖ SFX: {sfx?"ON":"OFF"}</button><button onClick={()=>setSettings({...settings,embers:!settings.embers})}>✧ SHADOWS: {settings.embers?"ON":"OFF"}</button><small>QUICK LINKS</small>{pages.filter(p=>p.id!=="home").map(p=><button key={p.id} onClick={()=>go(p.id)}>{p.label} ↗</button>)}<small>ACTIVE WORLD</small><span>{currentWorld}</span><div className="sidebar-clock">{time.toLocaleTimeString()}</div></aside><section className="page-frame">{active==="home"?<HomePage go={go} world={world} setWorld={setWorld} openPortal={()=>setPortalOpen(true)}/>:active==="worlds"?<WorldsPage select={chooseWorld}/>:active==="shadow"?<ShadowHuntPage/>:active==="minecraft"?<MinecraftPage/>:active==="settings"?<SettingsPage settings={settings} setSettings={setSettings} music={music} setMusic={setMusic} sfx={sfx} setSfx={setSfx}/>:<GuidePage go={go}/>}</section></div>{portalOpen&&<div className="character-portal-react" role="dialog" aria-modal="true" aria-label="Character portal" onClick={e=>{if(e.target===e.currentTarget)setPortalOpen(false);}}><div className="portal-react-card"><button className="portal-react-close" onClick={()=>setPortalOpen(false)}>✕ CLOSE PORTAL</button><span className="eyebrow">{portalCopy[world]?.kicker||"SYSTEM // SHADOW AWAKENING"}</span><h2>{portalCopy[world]?.title||"SHADOW MONARCH"}</h2><p>{portalCopy[world]?.description||"The shadows answer. Your world begins now."}</p><button onClick={()=>setPortalOpen(false)}>RETURN TO THE HUB</button></div></div>}</main>;
 }
