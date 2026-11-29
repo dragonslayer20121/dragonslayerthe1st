@@ -4,6 +4,7 @@
 
   const preferenceKey = "dragonslayerAmbientMusic";
   const volumeKey = "dragonslayerAmbientVolume";
+  const positionKey = "dragonslayerAmbientPosition";
   const audio = new Audio("assets/dragonslayer-dark-ambient.mp3");
   audio.loop = true;
   audio.preload = "auto";
@@ -42,7 +43,11 @@
       try { localStorage.setItem(preferenceKey, "on"); } catch {}
     } catch (error) {
       label(false);
-      button.textContent = button.id === "musicToggle" ? "TRACK NOT FOUND" : "♫ TRACK NOT FOUND";
+      if (error && error.name === "NotAllowedError") {
+        button.textContent = button.id === "musicToggle" ? "TAP TO RESUME" : "♫ TAP TO RESUME";
+      } else {
+        button.textContent = button.id === "musicToggle" ? "TRACK FILE MISSING" : "♫ TRACK FILE MISSING";
+      }
       console.error("Dragonslayer music could not start:", error);
     }
   }
@@ -50,10 +55,12 @@
   function stopMusic() {
     audio.pause();
     label(false);
-    try { localStorage.setItem(preferenceKey, "off"); } catch {}
+    try {
+      localStorage.setItem(preferenceKey, "off");
+      sessionStorage.removeItem(positionKey);
+    } catch {}
   }
 
-  // Capture the click before any legacy synthesized-music handlers can run.
   document.addEventListener("click", event => {
     const clicked = event.target.closest("#musicToggle, #siteMusicToggle");
     if (clicked !== button) return;
@@ -69,10 +76,27 @@
     button.textContent = button.id === "musicToggle" ? "TRACK FILE MISSING" : "♫ TRACK FILE MISSING";
   });
 
+  // Carry the soundtrack position across the site's separate HTML pages.
+  audio.addEventListener("loadedmetadata", () => {
+    try {
+      const savedPosition = Number(sessionStorage.getItem(positionKey));
+      if (Number.isFinite(savedPosition) && savedPosition > 0 && savedPosition < audio.duration) audio.currentTime = savedPosition;
+    } catch {}
+    try {
+      if (localStorage.getItem(preferenceKey) === "on") startMusic();
+    } catch {}
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (!audio.paused && Number.isFinite(audio.currentTime)) {
+      try { sessionStorage.setItem(positionKey, String(audio.currentTime)); } catch {}
+    }
+  });
+
   // A saved preference resumes on the next page when the browser permits it.
   try {
     if (localStorage.getItem(preferenceKey) === "on") {
-      startMusic().catch(() => {});
+      audio.load();
     }
   } catch {}
 })();
