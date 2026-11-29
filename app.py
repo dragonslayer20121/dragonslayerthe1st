@@ -459,10 +459,11 @@ def native_theme_css() -> None:
     art_style = (
         "<style>"
         f":root{{--accent:{color};--accent-soft:{color}24}}"
-        "body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
+        "body:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;"
         "background-image:linear-gradient(180deg,#080609a8,#080609e8),url('/art/worlds/worlds.svg');"
         "background-size:100% 100%,400% 500%;background-repeat:no-repeat;"
         f"background-position:center,{art_col * 33.3333:.3f}% {art_row * 25:.1f}%;opacity:.62}}"
+        "#q-app,.nicegui-content,.q-page-container,.q-page{position:relative;z-index:1}"
         "</style>"
     )
     ui.add_head_html(NATIVE_CSS + art_style + f'<meta name="theme-color" content="{color}">')
@@ -474,7 +475,13 @@ def native_nav(active: str = "") -> None:
             ui.button("☰ MENU", on_click=lambda: ui.run_javascript("document.getElementById('ds-sidebar').classList.add('open');document.getElementById('ds-sidebar-backdrop').classList.add('open')")).classes("ds-btn-outline")
             for label, path in [("MAIN HUB","/"),("WORLDS","/anime-worlds"),("SHADOW HUNT","/shadow-hunt"),("MINECRAFT","/minecraft"),("SETTINGS","/settings"),("HOW TO USE","/how-to")]:
                 ui.link(label, path).classes("active" if active == path else "")
-    ui.html('<div id="ds-sidebar-backdrop" class="ds-sidebar-backdrop" onclick="document.getElementById(\'ds-sidebar\').classList.remove(\'open\');this.classList.remove(\'open\')"></div><aside id="ds-sidebar" class="ds-sidebar"><div class="ds-sidebar-title">DRAGONSLAYER // NAVIGATION</div><a href="/">MAIN HUB</a><a href="/anime-worlds">WORLDS</a><a href="/shadow-hunt">SHADOW HUNT</a><a href="/minecraft">MINECRAFT</a><a href="/settings">SETTINGS</a><a href="/how-to">HOW TO USE</a><button class="q-btn ds-btn-outline" onclick="document.getElementById(\'ds-sidebar\').classList.remove(\'open\');document.getElementById(\'ds-sidebar-backdrop\').classList.remove(\'open\')">CLOSE MENU</button></aside>')
+    with ui.element("div").classes("ds-sidebar-backdrop").props("id=ds-sidebar-backdrop") as backdrop:
+        backdrop.on("click", lambda: ui.run_javascript("document.getElementById('ds-sidebar').classList.remove('open');document.getElementById('ds-sidebar-backdrop').classList.remove('open')"))
+    with ui.element("aside").classes("ds-sidebar").props("id=ds-sidebar"):
+        ui.label("DRAGONSLAYER // NAVIGATION").classes("ds-sidebar-title")
+        for label, path in [("MAIN HUB","/"),("WORLDS","/anime-worlds"),("SHADOW HUNT","/shadow-hunt"),("MINECRAFT","/minecraft"),("SETTINGS","/settings"),("HOW TO USE","/how-to")]:
+            ui.link(label, path).classes("w-full")
+        ui.button("CLOSE MENU", on_click=lambda: ui.run_javascript("document.getElementById('ds-sidebar').classList.remove('open');document.getElementById('ds-sidebar-backdrop').classList.remove('open')")).classes("ds-btn-outline")
 
 def native_shell(active: str = ""):
     native_theme_css()
