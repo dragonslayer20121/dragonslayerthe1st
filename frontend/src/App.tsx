@@ -89,7 +89,7 @@ function WorldsPage({select}:{select:(id:string)=>void}) {
 }
 
 function SettingsPage({settings,setSettings,music,setMusic,sfx,setSfx}:{settings:any;setSettings:(s:any)=>void;music:boolean;setMusic:(v:boolean)=>void;sfx:boolean;setSfx:(v:boolean)=>void}) {
- const update=(key:string,value:any)=>{const next={...settings,[key]:value};setSettings(next);localStorage.setItem("shadowHubSettingsV1",JSON.stringify(next));};
+ const update=(key:string,value:any)=>{const next={...settings,[key]:value};if(key==="quality"){if(value==="low"){next.mist=false;next.embers=false;}else{next.mist=true;next.embers=true;}}setSettings(next);localStorage.setItem("shadowHubSettingsV1",JSON.stringify(next));};
  return <div className="react-page narrow-page"><div className="page-intro"><span className="eyebrow">YOUR SPACE · YOUR RULES</span><h1>GRAPHICS & SETTINGS</h1><p>Choose how much animation you want. Your settings are saved in this browser.</p></div>
  <section className="settings-card"><h2>Graphics preset</h2><p>Pick the balance between visual effects and smoothness.</p><div className="preset-row">{[["low","LOW POWER"],["balanced","BALANCED"],["high","HIGH VISUALS"]].map(([v,l])=><button key={v} className={settings.quality===v?"selected":""} onClick={()=>update("quality",v)}>{l}</button>)}</div>
  <h2>Custom controls</h2>{[["embers","Ember particles","Floating sparks on the background."],["mist","Animated mist","Slow-moving background colour layers."],["scanlines","Scanline overlay","Subtle screen texture."],["reducedMotion","Reduced motion","Stops decorative movement."]].map(([k,l,d])=><label className="setting-row" key={k}><span><b>{l}</b><small>{d}</small></span><input type="checkbox" checked={!!settings[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
