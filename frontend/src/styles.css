@@ -497,3 +497,62 @@ button:focus-visible,a:focus-visible{outline:2px solid #ff9fba;outline-offset:3p
 .identity-logo.social-instagram svg{filter:drop-shadow(0 4px 12px #e4405f66)}
 .identity-logo.social-youtube svg{filter:drop-shadow(0 4px 12px #ff003366)}
 .identity-logo.social-steam svg{filter:drop-shadow(0 4px 12px #66c0f466)}
+
+
+/* Spacious social identity cards: larger full-colour brand marks */
+.identity-grid{
+  gap:24px;
+  align-items:stretch;
+}
+.identity-card{
+  min-height:350px;
+  padding:28px 25px 24px;
+  border-radius:24px;
+  gap:4px;
+}
+.identity-card-top{
+  gap:19px;
+  font-size:20px;
+}
+.identity-logo{
+  width:136px;
+  height:136px;
+  flex:0 0 136px;
+  margin:2px 0 3px;
+}
+.identity-logo svg{
+  width:136px;
+  height:136px;
+  max-width:136px;
+  max-height:136px;
+}
+.identity-card>p{
+  margin:24px 0 22px;
+  min-height:48px;
+  font-size:14px;
+  line-height:1.65;
+}
+.identity-actions{gap:13px}
+.identity-actions button{min-height:46px;padding:12px 15px}
+@media(max-width:1500px){
+  .identity-grid{gap:21px}
+  .identity-card{min-height:330px;padding:24px 21px 21px}
+  .identity-logo,.identity-logo svg{width:124px;height:124px;max-width:124px;max-height:124px;flex-basis:124px}
+}
+@media(max-width:1120px){
+  .identity-grid{gap:18px}
+  .identity-card{min-height:310px;padding:22px 19px 19px}
+  .identity-logo,.identity-logo svg{width:112px;height:112px;max-width:112px;max-height:112px;flex-basis:112px}
+}
+@media(max-width:700px){
+  .identity-grid{gap:15px}
+  .identity-card{min-height:250px;padding:19px;border-radius:17px}
+  .identity-card-top{gap:13px;font-size:16px}
+  .identity-logo,.identity-logo svg{width:88px;height:88px;max-width:88px;max-height:88px;flex-basis:88px}
+  .identity-card>p{margin:15px 0;font-size:12px}
+}
+@media(max-width:440px){
+  .identity-grid{gap:13px}
+  .identity-card{min-height:220px;padding:18px}
+  .identity-logo,.identity-logo svg{width:76px;height:76px;max-width:76px;max-height:76px;flex-basis:76px}
+}
