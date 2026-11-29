@@ -1,0 +1,33 @@
+/* Shared world accent layer. Keeps each page's original layout and artwork. */
+body {
+  --green: var(--world-accent);
+  --lime: var(--world-bright);
+  --red: var(--world-accent);
+  --red2: var(--world-deep);
+  --line: var(--world-line);
+}
+.brand span, .eyebrow, .kicker, .symbol, .number, .section-title,
+h1, h2, .world-code, .back:hover, .navlinks a:hover {
+  color: var(--world-bright) !important;
+}
+nav, footer, .card, .guide-card, .step, .tag, .note, .back,
+#siteMusicToggle, #hub-live-tools {
+  border-color: color-mix(in srgb, var(--world-accent) 55%, transparent) !important;
+}
+.card, .guide-card, .step {
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--world-accent) 5%, transparent);
+}
+.tag, .note, .back, #siteMusicToggle {
+  background-color: color-mix(in srgb, var(--world-accent) 12%, #0b0a0d) !important;
+}
+button:not(.choose), .back {
+  border-color: var(--world-line) !important;
+}
+button:not(.choose):hover, .back:hover {
+  border-color: var(--world-bright) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--world-accent) 22%, transparent);
+}
+.rule, .number, .step b { color: var(--world-bright); }
+#siteMusicToggle:hover { border-color: var(--world-bright) !important; }
+#hub-live-tools { box-shadow: 0 5px 22px color-mix(in srgb, var(--world-accent) 12%, transparent); }
+:focus-visible { outline-color: var(--world-bright) !important; }
