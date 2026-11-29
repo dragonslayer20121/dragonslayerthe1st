@@ -180,6 +180,13 @@ def read_scores(game: str | None = None) -> list[dict[str, Any]]:
 def clean_name(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip())[:18]
 
+def shadow_rank(xp: int) -> str:
+    rank = "E-RANK"
+    for threshold, title in [(100,"D-RANK"),(300,"C-RANK"),(650,"B-RANK"),(1100,"A-RANK"),(1800,"S-RANK"),(2800,"SHADOW COMMANDER"),(4200,"SHADOW MONARCH")]:
+        if xp >= threshold:
+            rank = title
+    return rank
+
 def theme_id() -> str:
     value = app.storage.user.get("world_theme", DEFAULT_THEME)
     return value if value in WORLD_BY_ID else DEFAULT_THEME
@@ -681,12 +688,17 @@ def shadow_hunt_page():
         with ui.card().classes("ds-card w-full"):
             name = ui.input("Player name", placeholder="Enter your player name", maxlength=18).classes("w-full")
             stats = {"score":0,"time":30,"active":False,"name":"","timer":None}
+            saved_hunt = app.storage.user.get("shadow_hunt_progress", {"xp":0,"best":0,"runs":0})
+            saved_hunt = saved_hunt if isinstance(saved_hunt, dict) else {"xp":0,"best":0,"runs":0}
+            saved_xp = int(saved_hunt.get("xp",0))
             with ui.row().classes("w-full justify-around"):
                 score_label = ui.label("SCORE: 0").classes("font-black")
                 time_label = ui.label("TIME: 30s").classes("font-black")
                 player_label = ui.label("PLAYER: —").classes("font-black")
-            rank_label = ui.label("E-RANK HUNTER · 0 XP").classes("ds-eyebrow")
-            xp_bar = ui.linear_progress(value=0).classes("w-full")
+                xp_total_label = ui.label(f"TOTAL XP: {saved_xp}").classes("font-black")
+            rank_label = ui.label(f"{shadow_rank(saved_xp)} HUNTER · {saved_xp} XP").classes("ds-eyebrow")
+            xp_bar = ui.linear_progress(value=min(1, (saved_xp % 100) / 100)).classes("w-full")
+            ui.label(f"PERSONAL BEST: {int(saved_hunt.get('best',0))} ORBS  ·  HUNTS: {int(saved_hunt.get('runs',0))}").classes("text-xs text-grey-5")
             message = ui.label("Enter your name and press START HUNT to begin.").classes("text-sm text-grey-5")
             with ui.element("div").classes("ds-game-arena w-full") as arena:
                 orb = ui.button("✦", on_click=lambda: hit()).classes("ds-orb")
@@ -697,6 +709,13 @@ def shadow_hunt_page():
                 if stats["timer"] is not None:
                     stats["timer"].cancel(); stats["timer"] = None
                 earned = stats["score"] * 10 + 25
+                saved_hunt["xp"] = int(saved_hunt.get("xp",0)) + earned
+                saved_hunt["best"] = max(int(saved_hunt.get("best",0)), stats["score"])
+                saved_hunt["runs"] = int(saved_hunt.get("runs",0)) + 1
+                app.storage.user["shadow_hunt_progress"] = saved_hunt
+                total_xp = int(saved_hunt["xp"])
+                xp_total_label.text = f"TOTAL XP: {total_xp}"
+                rank_label.text = f"{shadow_rank(total_xp)} HUNTER · {total_xp} XP"
                 message.text = f"HUNT COMPLETE · {stats['score']} ORBS · +{earned} XP"
                 orb.style("display:none")
                 record_adventure("hunt")
@@ -708,11 +727,10 @@ def shadow_hunt_page():
                 stats["score"] += 1
                 score_label.text = f"SCORE: {stats['score']}"
                 earned = stats["score"] * 10 + 25
-                rank = "E-RANK"
-                for threshold, title in [(100,"D-RANK"),(300,"C-RANK"),(650,"B-RANK"),(1100,"A-RANK"),(1800,"S-RANK"),(2800,"SHADOW COMMANDER"),(4200,"SHADOW MONARCH")]:
-                    if earned >= threshold: rank = title
-                rank_label.text = f"{rank} HUNTER · {earned} XP"
-                xp_bar.value = min(1, (earned % 100) / 100)
+                projected_xp = int(saved_hunt.get("xp",0)) + earned
+                rank_label.text = f"{shadow_rank(projected_xp)} HUNTER · {projected_xp} XP"
+                xp_total_label.text = f"TOTAL XP: {projected_xp}"
+                xp_bar.value = min(1, (projected_xp % 100) / 100)
                 place_orb()
             def place_orb():
                 x = random.randint(2, 82); y = random.randint(4, 72)
