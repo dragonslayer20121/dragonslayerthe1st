@@ -13,30 +13,33 @@ from nicegui import app, ui
 
 # Serve the original, fully interactive site bundle unchanged during the fidelity migration.
 
+# Serve only the artwork assets; all page layouts and interactions are native NiceGUI.
+app.add_static_files("/art", "frontend/public/art")
+
 # DragonslayerThe1st — Python-first NiceGUI rebuild.
 # UI, navigation, interactions and game rules are defined in Python.
 # NiceGUI renders them in the browser; CSS supplies the visual effects.
 
 WORLD_DATA = [
-    ("shadow", "THE SHADOW MONARCH", "Command the darkness. A black-and-crimson realm shaped by shadow soldiers, monarch authority, and an awakening beyond limits.", "#ef3753", "♛"),
-    ("naruto", "NARUTO — SHINOBI LEGACY", "Feel the Will of Fire. A world of shinobi bonds, hidden villages, sealing arts, and the blazing resolve of the Nine-Tails.", "#f07825", "◎"),
-    ("black-clover", "BLACK CLOVER — WIZARD KING", "Break past your limits. Enter a realm of grimoires, rival squads, anti-magic, and the relentless climb toward the Wizard King.", "#a8e84a", "♣"),
-    ("bleach", "BLEACH — SOUL REAPER", "Unleash spiritual pressure. A realm of Zanpakutō, Soul Reapers, hollow masks, and battles that reach beyond life and death.", "#a6b5d8", "⚔"),
-    ("tensura", "TENSURA — RIMURU TEMPEST", "Build a nation from the impossible. Azure magic, monster allies, evolving skills, and the calm authority of Rimuru Tempest.", "#45c9ed", "◆"),
-    ("jailer-2", "JAILER 2 — TIGER'S RETURN", "Step into a larger-than-life underworld. A dark gold-and-crimson tribute to Tiger Muthuvel Pandian and the Jailer legacy.", "#d9a441", "虎"),
-    ("avengers", "MARVEL — AVENGERS", "Assemble Earth's Mightiest Heroes. A cinematic world of heroic alliances, cosmic threats, and the power to stand together.", "#d94d43", "A"),
-    ("spider-verse", "SPIDER-MAN — ACROSS THE SPIDER-VERSE", "Leap between dimensions. Neon colours, glitch energy, web-slinging heroes, and the infinite possibilities of the Spider-Verse.", "#df4bba", "蜘蛛"),
-    ("spider-brand-new-day", "SPIDER-MAN — BRAND NEW DAY", "A new chapter begins in New York. Classic red-and-blue hero energy, street-level adventures, and a fresh start for Spider-Man.", "#e74b50", "🕸"),
-    ("itachi", "ITACHI UCHIHA — THE SHARINGAN", "Enter the world of the Uchiha prodigy. Crimson Sharingan light, silent crows, masterful genjutsu, and the shadowed path of the Akatsuki.", "#d92742", "写"),
-    ("boruto-roast", "BORUTO — THE “TOTALLY NOT NARUTO” ERA", "Where the old legends get handed off, the power-ups arrive at suspicious speed, and apparently every parent passes down prodigy-level talent. Average was removed from the bloodline.", "#ed7d46", "?"),
-    ("life-cycle", "BORN TO STUDY. WORK. REPEAT. DIE.", "Humanity's most questionable life tutorial: arrive as a baby, get sent to school, spend years studying for a job, work until retirement, then roll credits. Who designed this system?", "#d3bd91", "⌛"),
-    ("hunter-x-hunter", "HUNTER × HUNTER", "Enter a world of Nen, dangerous exams, impossible journeys, and unforgettable rivalries. Follow Gon, Killua, Kurapika and Leorio beyond an ordinary adventure.", "#53c98b", "✦"),
-    ("thalapathy-vijay", "VIJAY — THE THALAPATHY WORLD", "A tribute to Vijay's cinematic universe: mass moments, memorable roles, sharp style, punchy action, and unmistakable big-screen energy.", "#d9b34d", "★"),
-    ("kgf-rocky", "KGF — ROCKY BHAI", "From the streets to the gold fields, enter Rocky's world of ambition, power, loyalty, and a kingdom built with an unbreakable will.", "#d5a23b", "₭"),
-    ("pushpa", "PUSHPA — THE RULE", "Enter Pushpa Raj's rugged world of grit, swagger, forest trails, and a rise that refuses to bow. Thaggede Le.", "#b65b36", "✦"),
-    ("kantara", "KANTARA — THE DIVINE MYSTERY", "A world rooted in the land, its people, ancient traditions, and the mysterious force that watches over the forest. A tribute to Kantara's atmosphere and folklore.", "#b7a35d", "◉"),
-    ("berserk-guts", "BERSERK — GUTS, THE ONE WHO SUFFERED THE MOST", "Enter the dark fantasy world of Berserk. Guts endured relentless hardship, betrayal, and loss—and kept fighting to survive. A tribute to the Black Swordsman.", "#a3a3a3", "⚔"),
-    ("minecraft", "MINECRAFT — VANILLA SURVIVAL", "Start with nothing and shape your own world. Gather resources, build a home, explore biomes, master redstone, visit the Nether, and take on the Ender Dragon — all in pure vanilla Minecraft.", "#70bd72", "▦"),
+    ("shadow", "THE SHADOW MONARCH", "Command the darkness. A black-and-crimson realm shaped by shadow soldiers, monarch authority, and an awakening beyond limits.", "#ef1738", "♛"),
+    ("naruto", "NARUTO — SHINOBI LEGACY", "Feel the Will of Fire. A world of shinobi bonds, hidden villages, sealing arts, and the blazing resolve of the Nine-Tails.", "#ff7817", "◎"),
+    ("black-clover", "BLACK CLOVER — WIZARD KING", "Break past your limits. Enter a realm of grimoires, rival squads, anti-magic, and the relentless climb toward the Wizard King.", "#f01836", "♣"),
+    ("bleach", "BLEACH — SOUL REAPER", "Unleash spiritual pressure. A realm of Zanpakutō, Soul Reapers, hollow masks, and battles that reach beyond life and death.", "#65c8ff", "⚔"),
+    ("tensura", "TENSURA — RIMURU TEMPEST", "Build a nation from the impossible. Azure magic, monster allies, evolving skills, and the calm authority of Rimuru Tempest.", "#58e5d0", "◆"),
+    ("jailer-2", "JAILER 2 — TIGER'S RETURN", "Step into a larger-than-life underworld. A dark gold-and-crimson tribute to Tiger Muthuvel Pandian and the Jailer legacy.", "#d6a84f", "虎"),
+    ("avengers", "MARVEL — AVENGERS", "Assemble Earth's Mightiest Heroes. A cinematic world of heroic alliances, cosmic threats, and the power to stand together.", "#65a9ff", "A"),
+    ("spider-verse", "SPIDER-MAN — ACROSS THE SPIDER-VERSE", "Leap between dimensions. Neon colours, glitch energy, web-slinging heroes, and the infinite possibilities of the Spider-Verse.", "#e84dcb", "蜘蛛"),
+    ("spider-brand-new-day", "SPIDER-MAN — BRAND NEW DAY", "A new chapter begins in New York. Classic red-and-blue hero energy, street-level adventures, and a fresh start for Spider-Man.", "#e52c43", "🕸"),
+    ("itachi", "ITACHI UCHIHA — THE SHARINGAN", "Enter the world of the Uchiha prodigy. Crimson Sharingan light, silent crows, masterful genjutsu, and the shadowed path of the Akatsuki.", "#d51f3b", "写"),
+    ("boruto-roast", "BORUTO — THE “TOTALLY NOT NARUTO” ERA", "Where the old legends get handed off, the power-ups arrive at suspicious speed, and apparently every parent passes down prodigy-level talent. Average was removed from the bloodline.", "#b7a1ff", "?"),
+    ("life-cycle", "BORN TO STUDY. WORK. REPEAT. DIE.", "Humanity's most questionable life tutorial: arrive as a baby, get sent to school, spend years studying for a job, work until retirement, then roll credits. Who designed this system?", "#b8a5c9", "⌛"),
+    ("hunter-x-hunter", "HUNTER × HUNTER", "Enter a world of Nen, dangerous exams, impossible journeys, and unforgettable rivalries. Follow Gon, Killua, Kurapika and Leorio beyond an ordinary adventure.", "#72df9b", "✦"),
+    ("thalapathy-vijay", "VIJAY — THE THALAPATHY WORLD", "A tribute to Vijay's cinematic universe: mass moments, memorable roles, sharp style, punchy action, and unmistakable big-screen energy.", "#e7c46a", "★"),
+    ("kgf-rocky", "KGF — ROCKY BHAI", "From the streets to the gold fields, enter Rocky's world of ambition, power, loyalty, and a kingdom built with an unbreakable will.", "#d9a45b", "₭"),
+    ("pushpa", "PUSHPA — THE RULE", "Enter Pushpa Raj's rugged world of grit, swagger, forest trails, and a rise that refuses to bow. Thaggede Le.", "#d9783c", "✦"),
+    ("kantara", "KANTARA — THE DIVINE MYSTERY", "A world rooted in the land, its people, ancient traditions, and the mysterious force that watches over the forest. A tribute to Kantara's atmosphere and folklore.", "#d9a84f", "◉"),
+    ("berserk-guts", "BERSERK — GUTS, THE ONE WHO SUFFERED THE MOST", "Enter the dark fantasy world of Berserk. Guts endured relentless hardship, betrayal, and loss—and kept fighting to survive. A tribute to the Black Swordsman.", "#a92d3d", "⚔"),
+    ("minecraft", "MINECRAFT — VANILLA SURVIVAL", "Start with nothing and shape your own world. Gather resources, build a home, explore biomes, master redstone, visit the Nether, and take on the Ender Dragon — all in pure vanilla Minecraft.", "#73d477", "▦"),
 ]
 WORLD_BY_ID = {w[0]: w for w in WORLD_DATA}
 DEFAULT_THEME = "shadow"
@@ -377,11 +380,21 @@ a{color:inherit;text-decoration:none}
 .ds-card p{font-size:12px;line-height:1.7;color:#b5aab4;margin:6px 0 12px}
 .ds-symbol{font-size:26px;color:var(--accent);font-weight:950}
 .ds-eyebrow{font-size:9px;color:var(--accent);font-weight:900;letter-spacing:.17em}
-.ds-btn{background:var(--accent)!important;color:#090609!important;font-weight:950!important;letter-spacing:.08em;border-radius:999px!important;padding:8px 16px!important}
-.ds-btn-outline{border:1px solid color-mix(in srgb,var(--accent) 60%,transparent)!important;color:#fff!important;background:#ffffff08!important;border-radius:999px!important;font-weight:850!important}
+/* Every Quasar button follows the selected world's accent; no default blue remains. */
+.q-btn:not(.ds-orb){border-radius:999px!important;font-weight:850!important;letter-spacing:.045em;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+.q-btn:not(.ds-orb):not(.ds-btn):not(.ds-btn-outline){color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 58%,transparent)!important;background:color-mix(in srgb,var(--accent) 11%,#100d12)!important}
+.q-btn:not(.ds-orb):hover{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 25%,transparent)!important;transform:translateY(-1px)}
+.q-btn.ds-btn,.ds-btn{background:var(--accent)!important;border:1px solid var(--accent)!important;color:#080609!important;font-weight:950!important;letter-spacing:.08em;border-radius:999px!important;padding:8px 16px!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 22%,transparent)!important}
+.q-btn.ds-btn .q-btn__content{color:#080609!important}
+.q-btn.ds-btn-outline,.ds-btn-outline{border:1px solid color-mix(in srgb,var(--accent) 72%,transparent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,#100d12)!important;border-radius:999px!important;font-weight:900!important}
+.q-btn.ds-btn-outline .q-btn__content{color:var(--accent)!important}
+.q-btn.ds-btn-outline:hover{background:color-mix(in srgb,var(--accent) 22%,#100d12)!important}
+.ds-navlinks a.active{border-color:var(--accent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
 .ds-note{border-left:3px solid var(--accent);background:#ffffff08;padding:14px 17px;border-radius:0 12px 12px 0;color:#c0b5be;font-size:12px;line-height:1.7}
 .ds-footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 35px;text-align:center;color:#827782;font-size:10px;line-height:2;letter-spacing:.1em}
 .ds-world{min-height:230px;display:flex;flex-direction:column;gap:8px}.ds-world .q-btn{margin-top:auto;align-self:flex-start}
+.ds-world-art{height:92px;width:100%;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);background-image:url('/art/worlds/worlds.svg');background-size:400% 500%;background-repeat:no-repeat;box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 16%,transparent)}
+.ds-world.active .ds-world-art{box-shadow:inset 0 0 30px color-mix(in srgb,var(--accent) 28%,transparent),0 0 16px color-mix(in srgb,var(--accent) 16%,transparent)}
 .ds-world.active{border-color:var(--accent)!important;box-shadow:inset 0 0 35px color-mix(in srgb,var(--accent) 14%,transparent)!important}
 .ds-clockbar{position:fixed;right:14px;bottom:13px;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:13px;background:#090a12df;backdrop-filter:blur(10px);font-size:11px;font-weight:800}
 .ds-bars{display:flex;align-items:center;gap:3px;height:22px}.ds-bars i{width:3px;height:8px;background:var(--accent);border-radius:5px;animation:ds-wave .8s ease-in-out infinite alternate}.ds-bars i:nth-child(2n){animation-delay:.2s}.ds-bars i:nth-child(3n){animation-delay:.4s}
@@ -444,6 +457,8 @@ def world_card(world: tuple, index: int) -> None:
     wid, title, desc, color, symbol = world
     active = theme_id() == wid
     with ui.card().classes("ds-card ds-world" + (" active" if active else "")):
+        art_col, art_row = (index - 1) % 4, (index - 1) // 4
+        ui.html(f'<div class="ds-world-art" style="background-position:{art_col * 33.3333:.3f}% {art_row * 25:.1f}%"></div>')
         ui.label(f"WORLD {index:02d} // {title}").classes("ds-eyebrow")
         ui.label(symbol).classes("ds-symbol").style(f"color:{color}")
         ui.label(title).classes("text-sm font-black tracking-wider")
