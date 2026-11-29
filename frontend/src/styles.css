@@ -222,7 +222,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .app-shell.reduce-effects:before,.app-shell.reduce-effects:after{animation:none!important;opacity:.08}
 @keyframes mist-drift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.04)}}
 @keyframes ember-drift{from{background-position:0 0,42px 66px}to{background-position:0 -500px,42px -700px}}
-@media(prefers-reduced-motion:reduce){.app-shell:before,.app-shell:after,.identity-card{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.hero-panel:after{animation:none!important;transform:none!important}.world-art-image{transition:none!important;transform:none!important}}}
 
 .vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
 .vault-item{display:grid;justify-items:center;gap:6px;padding:10px 5px;border:1px solid #32232c;border-radius:9px;background:#0c090e;color:#776a72}
@@ -239,32 +239,32 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .world-card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#21111b,#0d0a0f)}
 .world-art{position:absolute;inset:0;z-index:-1;overflow:hidden;opacity:.3;pointer-events:none;background:radial-gradient(ellipse at 70% 20%,#6c2945,transparent 70%)}
 .world-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0a0fee,#0d0a0f88 62%,#0d0a0fbb),linear-gradient(0deg,#0d0a0f 0%,transparent 65%)}
-.world-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 28%;filter:saturate(.82);transform:scale(1.025);transition:transform .7s ease,filter .7s ease}
-.world-card:hover .world-art img{transform:scale(1.075);filter:saturate(1.08)}
+.world-art-image{width:100%;height:100%;display:block;background-size:400% 500%;background-repeat:no-repeat;transform:scale(1.025);transition:transform .7s ease,filter .7s ease;filter:saturate(.82)}
+.world-card:hover .world-art-image{transform:scale(1.075);filter:saturate(1.08)}
 .world-card h2,.world-card p,.world-card button,.world-card .world-topline{position:relative}
 .hero-panel{isolation:isolate}
-.hero-panel:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.23;background-image:var(--active-world-art);background-size:cover;background-position:center 28%;filter:saturate(.8);transform:scale(1.02);animation:hero-art-drift 34s ease-in-out infinite alternate}
+.hero-panel:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.23;background-image:url("/art/worlds/worlds.svg");background-size:400% 500%;background-position:var(--active-world-art-position,0% 0%);background-repeat:no-repeat;filter:saturate(.8);transform:scale(1.02);animation:hero-art-drift 34s ease-in-out infinite alternate}
 .hero-panel>*{position:relative;z-index:1}
-@keyframes hero-art-drift{from{background-position:48% 42%;transform:scale(1.02)}to{background-position:54% 52%;transform:scale(1.07)}}
-.app-shell[data-theme="shadow"]{--active-world-art:url("https://channeln.gcdn.netmarble.com/channeln/Upload/0d74604c-3e97-4134-a06c-d66737f51aff.jpg")}
-.app-shell[data-theme="naruto"]{--active-world-art:url("https://naruto-official.com/special/wallpaper_gallery/month/jp/10.webp")}
-.app-shell[data-theme="black-clover"]{--active-world-art:url("https://bclover.jp/assets/img/character/full/main/asta.png")}
-.app-shell[data-theme="bleach"]{--active-world-art:url("https://bleach-anime.com/en/assets/img/character/thumb_01.jpg")}
-.app-shell[data-theme="tensura"]{--active-world-art:url("https://www.ten-sura.com/assets/images/character/rimuru.png")}
-.app-shell[data-theme="jailer-2"]{--active-world-art:url("https://akm-img-a-in.tosshub.com/indiatoday/images/story/202212/fjvc-zdvuaapnp_-one_one.jpg?VersionId=UJAQ3JUzs7diIbwuXbVvd6vbHjwjEdbS")}
-.app-shell[data-theme="avengers"]{--active-world-art:url("https://img.netzwelt.de/dw1200_dh900_sw2880_sh2160_sx568_sy0_sr4x3_nu0/picture/original/2019/07/avengers-endgame-255597.jpeg")}
-.app-shell[data-theme="spider-verse"]{--active-world-art:url("https://savethecat.com/wp-content/uploads/2023/06/MV5BMjMwNDkxMTgzOF5BMl5BanBnXkFtZTgwNTkwNTQ3NjM%40._V1_.jpg")}
-.app-shell[data-theme="spider-brand-new-day"]{--active-world-art:url("https://www.sonypictures.com/sites/default/files/styles/max_860x460/public/title-key-art/spidermanbrandnewday_onesheet_1400x2100_1.jpg?itok=hXKCyx3k")}
-.app-shell[data-theme="itachi"]{--active-world-art:url("https://m.media-amazon.com/images/S/pv-target-images/e6e24c6811a107de10086e5572e0581361ea94723bbafa3262187b5dd392c049.jpg")}
-.app-shell[data-theme="boruto-roast"]{--active-world-art:url("https://pbs.twimg.com/media/FO3V2lAWQA4uMuV.jpg")}
-.app-shell[data-theme="life-cycle"]{--active-world-art:url("https://cdn.cforp.io/cdn/Ressources-PED/Mission-science/inc/2e/AdobeStock_282912725.jpg")}
-.app-shell[data-theme="hunter-x-hunter"]{--active-world-art:url("https://www.chicswipe.com/media/2026/05/gon-freecss-cinematic-forest-journey-desktop-wallpaper.jpg?v=1779644786217")}
-.app-shell[data-theme="thalapathy-vijay"]{--active-world-art:url("https://www.livemint.com/lm-img/img/2023/11/06/1600x900/Vijay_Leo_1698036607463_1699245599104.png")}
-.app-shell[data-theme="kgf-rocky"]{--active-world-art:url("https://media.assettype.com/tnm%2Fimport%2Fsites%2Fdefault%2Ffiles%2FKGF_yash_poster.jpg")}
-.app-shell[data-theme="pushpa"]{--active-world-art:url("https://images.moviebuff.com/f4ed0878-6954-41f1-858e-4a4cc37985ee?w=1000")}
-.app-shell[data-theme="kantara"]{--active-world-art:url("https://media.assettype.com/deccanherald/2025-12-11/c5s4t2pd/Kantara.jpg?w=undefined")}
-.app-shell[data-theme="minecraft"]{--active-world-art:url("https://cdn.shopify.com/s/files/1/0544/6385/6835/articles/minecraft-steve_520x500_1e24ad84-e363-4058-9dbc-a8d6dfed16d7.png?v=1736853225")}
-.app-shell[data-theme="berserk-guts"]{--active-world-art:url("https://cdn.sweezy-wallpapers.com/wallpapers/c76da2cc-afef-415d-9fb3-f9424562f66c/guts-berserk-dark-fantasy-warrior-desktop-wallpaper-variant_2k.jpg")}
+@keyframes hero-art-drift{from{transform:scale(1.02)}to{transform:scale(1.07)}}to{background-position:54% 52%;transform:scale(1.07)}}
+.app-shell[data-theme="shadow"]{--active-world-art-position:0% 0%}
+.app-shell[data-theme="naruto"]{--active-world-art-position:33.333333333333336% 0%}
+.app-shell[data-theme="black-clover"]{--active-world-art-position:66.66666666666667% 0%}
+.app-shell[data-theme="bleach"]{--active-world-art-position:100% 0%}
+.app-shell[data-theme="tensura"]{--active-world-art-position:0% 25%}
+.app-shell[data-theme="jailer-2"]{--active-world-art-position:33.333333333333336% 25%}
+.app-shell[data-theme="avengers"]{--active-world-art-position:66.66666666666667% 25%}
+.app-shell[data-theme="spider-verse"]{--active-world-art-position:100% 25%}
+.app-shell[data-theme="spider-brand-new-day"]{--active-world-art-position:0% 50%}
+.app-shell[data-theme="itachi"]{--active-world-art-position:33.333333333333336% 50%}
+.app-shell[data-theme="boruto-roast"]{--active-world-art-position:66.66666666666667% 50%}
+.app-shell[data-theme="life-cycle"]{--active-world-art-position:100% 50%}
+.app-shell[data-theme="hunter-x-hunter"]{--active-world-art-position:0% 75%}
+.app-shell[data-theme="thalapathy-vijay"]{--active-world-art-position:33.333333333333336% 75%}
+.app-shell[data-theme="kgf-rocky"]{--active-world-art-position:66.66666666666667% 75%}
+.app-shell[data-theme="pushpa"]{--active-world-art-position:100% 75%}
+.app-shell[data-theme="kantara"]{--active-world-art-position:0% 100%}
+.app-shell[data-theme="minecraft"]{--active-world-art-position:66.66666666666667% 100%}
+.app-shell[data-theme="berserk-guts"]{--active-world-art-position:33.333333333333336% 100%}
 .app-shell[data-quality="low"] .hero-panel:after{animation:none;transform:none;opacity:.14}
 .app-shell.reduce-effects .hero-panel:after{animation:none!important;transform:none!important}
 .app-shell.reduce-effects .world-art img{transition:none!important;transform:none!important}

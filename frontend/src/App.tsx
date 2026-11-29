@@ -24,27 +24,8 @@ const worlds = [
 ] as const;
 
 
-const worldArtwork: Record<string,string> = {
- shadow:"https://channeln.gcdn.netmarble.com/channeln/Upload/0d74604c-3e97-4134-a06c-d66737f51aff.jpg",
- naruto:"https://naruto-official.com/special/wallpaper_gallery/month/jp/10.webp",
- "black-clover":"https://bclover.jp/assets/img/character/full/main/asta.png",
- bleach:"https://bleach-anime.com/en/assets/img/character/thumb_01.jpg",
- tensura:"https://www.ten-sura.com/assets/images/character/rimuru.png",
- "jailer-2":"https://akm-img-a-in.tosshub.com/indiatoday/images/story/202212/fjvc-zdvuaapnp_-one_one.jpg?VersionId=UJAQ3JUzs7diIbwuXbVvd6vbHjwjEdbS",
- avengers:"https://img.netzwelt.de/dw1200_dh900_sw2880_sh2160_sx568_sy0_sr4x3_nu0/picture/original/2019/07/avengers-endgame-255597.jpeg",
- "spider-verse":"https://savethecat.com/wp-content/uploads/2023/06/MV5BMjMwNDkxMTgzOF5BMl5BanBnXkFtZTgwNTkwNTQ3NjM%40._V1_.jpg",
- "spider-brand-new-day":"https://www.sonypictures.com/sites/default/files/styles/max_860x460/public/title-key-art/spidermanbrandnewday_onesheet_1400x2100_1.jpg?itok=hXKCyx3k",
- itachi:"https://m.media-amazon.com/images/S/pv-target-images/e6e24c6811a107de10086e5572e0581361ea94723bbafa3262187b5dd392c049.jpg",
- "boruto-roast":"https://pbs.twimg.com/media/FO3V2lAWQA4uMuV.jpg",
- "life-cycle":"https://cdn.cforp.io/cdn/Ressources-PED/Mission-science/inc/2e/AdobeStock_282912725.jpg",
- "hunter-x-hunter":"https://www.chicswipe.com/media/2026/05/gon-freecss-cinematic-forest-journey-desktop-wallpaper.jpg?v=1779644786217",
- "thalapathy-vijay":"https://www.livemint.com/lm-img/img/2023/11/06/1600x900/Vijay_Leo_1698036607463_1699245599104.png",
- "kgf-rocky":"https://media.assettype.com/tnm%2Fimport%2Fsites%2Fdefault%2Ffiles%2FKGF_yash_poster.jpg",
- pushpa:"https://images.moviebuff.com/f4ed0878-6954-41f1-858e-4a4cc37985ee?w=1000",
- kantara:"https://media.assettype.com/deccanherald/2025-12-11/c5s4t2pd/Kantara.jpg?w=undefined",
- minecraft:"https://cdn.shopify.com/s/files/1/0544/6385/6835/articles/minecraft-steve_520x500_1e24ad84-e363-4058-9dbc-a8d6dfed16d7.png?v=1736853225",
- "berserk-guts":"https://cdn.sweezy-wallpapers.com/wallpapers/c76da2cc-afef-415d-9fb3-f9424562f66c/guts-berserk-dark-fantasy-warrior-desktop-wallpaper-variant_2k.jpg"
-};
+const worldArtwork: Record<string,string> = Object.fromEntries(["shadow","naruto","black-clover","bleach","tensura","jailer-2","avengers","spider-verse","spider-brand-new-day","itachi","boruto-roast","life-cycle","hunter-x-hunter","thalapathy-vijay","kgf-rocky","pushpa","kantara","berserk-guts","minecraft"].map((key)=>[key,"/art/worlds/worlds.svg"]));
+const worldArtPosition: Record<string,string> = Object.fromEntries(["shadow","naruto","black-clover","bleach","tensura","jailer-2","avengers","spider-verse","spider-brand-new-day","itachi","boruto-roast","life-cycle","hunter-x-hunter","thalapathy-vijay","kgf-rocky","pushpa","kantara","berserk-guts","minecraft"].map((key,i)=>[key,`${(i%4)*100/3}% ${Math.floor(i/4)*100/4}%`]));
 
 const profiles = [
   {name:"GitHub",icon:"github",color:"ffffff",username:"dragonslayer20121",url:"https://github.com/dragonslayer20121"},
@@ -103,7 +84,7 @@ function HomePage({go,world,setWorld,openPortal}:{go:(p:Page)=>void;world:string
 }
 
 function WorldsPage({select}:{select:(id:string)=>void}) {
- return <div className="react-page"><div className="page-intro"><span className="eyebrow">MULTIVERSE SELECT // 019 WORLDS</span><h1>CHOOSE YOUR WORLD</h1><p>Choose a universe. Each world brings its own atmosphere and identity to your hub.</p></div><div className="world-grid">{worlds.map((w,i)=><article className="world-card" key={w[0]}><div className="world-art"><img src={worldArtwork[w[0]]} alt="" loading="lazy" decoding="async" fetchPriority="low" /></div><div className="world-topline"><span>WORLD {String(i+1).padStart(2,"0")}</span><b>{w[3]}</b></div><h2>{w[1]}</h2><p>{w[2]}</p><button onClick={()=>select(w[0])}>SELECT WORLD ↗</button></article>)}</div></div>;
+ return <div className="react-page"><div className="page-intro"><span className="eyebrow">MULTIVERSE SELECT // 019 WORLDS</span><h1>CHOOSE YOUR WORLD</h1><p>Choose a universe. Each world brings its own atmosphere and identity to your hub.</p></div><div className="world-grid">{worlds.map((w,i)=><article className="world-card" key={w[0]}><div className="world-art"><div className="world-art-image" style={{backgroundImage:`url(${worldArtwork[w[0]]})`,backgroundPosition:worldArtPosition[w[0]]}} /></div><div className="world-topline"><span>WORLD {String(i+1).padStart(2,"0")}</span><b>{w[3]}</b></div><h2>{w[1]}</h2><p>{w[2]}</p><button onClick={()=>select(w[0])}>SELECT WORLD ↗</button></article>)}</div></div>;
 }
 
 function SettingsPage({settings,setSettings,music,setMusic,sfx,setSfx}:{settings:any;setSettings:(s:any)=>void;music:boolean;setMusic:(v:boolean)=>void;sfx:boolean;setSfx:(v:boolean)=>void}) {
