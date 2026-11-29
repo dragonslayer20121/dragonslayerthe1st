@@ -149,6 +149,7 @@ export default function App() {
  const [time,setTime]=useState(new Date());
  const visualizerRef=useRef<HTMLCanvasElement|null>(null);
  const dockVisualizerRef=useRef<HTMLCanvasElement|null>(null);
+ const musicGainRef=useRef<GainNode|null>(null);
  const cursorRef=useRef<HTMLDivElement|null>(null);
  const logoClicks=useRef(0); const footerClicks=useRef(0);
  useEffect(()=>{const sync=()=>setActive(readPage());addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync);},[]);
@@ -168,15 +169,16 @@ export default function App() {
    const canvases=[visualizerRef.current,dockVisualizerRef.current].filter((c):c is HTMLCanvasElement=>!!c);
    if(!music){canvases.forEach(canvas=>canvas.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height));return;}
    const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;
-   const ctx=new Ctx();const master=ctx.createGain();master.gain.value=.035*(volume/100);
+   const ctx=new Ctx();const master=ctx.createGain();master.gain.value=.035*(volume/100);musicGainRef.current=master;
    const analyser=ctx.createAnalyser();analyser.fftSize=128;analyser.smoothingTimeConstant=.82;
    master.connect(analyser);analyser.connect(ctx.destination);void ctx.resume();
    const notes=[110,164.81,220,261.63];const nodes=notes.map((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;o.detune.value=(i-1.5)*4;g.gain.value=.18/(i+1);o.connect(g);g.connect(master);o.start();return o;});
    const data=new Uint8Array(analyser.frequencyBinCount);let frame=0;
    const draw=()=>{if(!canvases.length)return;analyser.getByteFrequencyData(data);for(const canvas of canvases){const g=canvas.getContext("2d");if(!g)continue;const w=canvas.clientWidth||180,h=canvas.clientHeight||42,dpr=Math.min(window.devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const bars=24,gap=3,bw=(w-gap*(bars-1))/bars;for(let i=0;i<bars;i++){const value=data[Math.min(data.length-1,Math.floor(i*data.length/bars))]/255;const bh=Math.max(2,value*(h-5));g.fillStyle="rgba(239,92,128,"+(.45+value*.55)+")";g.fillRect(i*(bw+gap),h-bh,bw,bh);}}frame=requestAnimationFrame(draw);};
    frame=requestAnimationFrame(draw);
-   return()=>{cancelAnimationFrame(frame);nodes.forEach(n=>n.stop());void ctx.close();};
- },[music,volume]);
+   return()=>{cancelAnimationFrame(frame);nodes.forEach(n=>n.stop());musicGainRef.current=null;void ctx.close();};
+ },[music]);
+ useEffect(()=>{const gain=musicGainRef.current;if(gain)gain.gain.setTargetAtTime(.035*(volume/100),gain.context.currentTime,.035);},[volume]);
  const go=(p:Page)=>{location.hash=p;setActive(p);setPortalOpen(false);};
  const chooseWorld=(id:string)=>{setWorld(id);try{const v=JSON.parse(localStorage.getItem("dragonslayerVisited")||"[]");localStorage.setItem("dragonslayerVisited",JSON.stringify([...new Set([...v,id])]));}catch{}go(id==="minecraft"?"minecraft":"home");};
  const currentWorld=useMemo(()=>worlds.find(w=>w[0]===world)?.[1]??"SHADOW MONARCH",[world]);
