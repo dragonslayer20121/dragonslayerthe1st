@@ -463,14 +463,30 @@ def native_theme_css() -> None:
     color = theme_color()
     index = next((i for i, world in enumerate(WORLD_DATA) if world[0] == theme_id()), 0)
     art_col, art_row = index % 4, index // 4
+    preset = str(app.storage.user.get("graphics_preset", "balanced"))
+    reduced = bool(app.storage.user.get("setting_reduced", False)) or preset == "low"
+    mist = bool(app.storage.user.get("setting_mist", True)) and not reduced
+    embers = bool(app.storage.user.get("setting_embers", True)) and preset != "low"
+    scanlines = bool(app.storage.user.get("setting_scanlines", True))
+    effects = []
+    if mist:
+        effects.append("body{background-image:radial-gradient(ellipse at 18% 28%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 38%),radial-gradient(ellipse at 82% 76%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 42%),radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 48%)!important}")
+    if embers:
+        effects.append(".ds-hero{position:relative;overflow:hidden}.ds-hero:after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(var(--accent)66 1px,transparent 1.5px);background-size:34px 34px;opacity:.15;animation:ds-embers 16s linear infinite}@keyframes ds-embers{to{transform:translate3d(0,-18px,0)}}")
+    if scanlines:
+        effects.append("body:after{content:'';position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 3px,#0000000a 4px);opacity:.22}")
+    if reduced:
+        effects.append("*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}")
+    art_opacity = ".34" if preset == "low" else ".62"
     art_style = (
         "<style>"
         f":root{{--accent:{color};--accent-soft:{color}24}}"
         "body:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;"
         "background-image:linear-gradient(180deg,#080609a8,#080609e8),url('/art/worlds/worlds.svg');"
         "background-size:100% 100%,400% 500%;background-repeat:no-repeat;"
-        f"background-position:center,{art_col * 33.3333:.3f}% {art_row * 25:.1f}%;opacity:.62}}"
+        f"background-position:center,{art_col * 33.3333:.3f}% {art_row * 25:.1f}%;opacity:{art_opacity}}}"
         "#q-app,.nicegui-content,.q-page-container,.q-page{position:relative;z-index:1}"
+        + "".join(effects) +
         "</style>"
     )
     ui.add_head_html(NATIVE_CSS + art_style + f'<meta name="theme-color" content="{color}">')
