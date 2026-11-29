@@ -12,8 +12,6 @@ from fastapi import HTTPException, Query
 from nicegui import app, ui
 
 # Serve the original, fully interactive site bundle unchanged during the fidelity migration.
-app.add_static_files("/legacy", "frontend/public/legacy")
-app.add_static_files("/art", "frontend/public/art")
 
 # DragonslayerThe1st — Python-first NiceGUI rebuild.
 # UI, navigation, interactions and game rules are defined in Python.
@@ -338,68 +336,380 @@ def api_submit(payload: dict[str, Any]):
     except Exception:
         raise HTTPException(status_code=503, detail="Leaderboard database is not connected yet")
 
-def original_page(filename: str) -> None:
-    """Render the original page bundle edge-to-edge while Python owns the app server and APIs.
 
-    Keeping the original documents intact is the only reliable way to preserve their exact
-    spacing, typography, artwork, transitions, portal interactions and browser-side effects
-    during the staged Python migration.
-    """
-    ui.add_head_html("""
-      <style>
-        html,body,#q-app,.nicegui-content{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden!important}
-        body{background:#080609!important}
-        .nicegui-content{max-width:none!important}
-      </style>
-    """)
-    ui.html(
-        f'<iframe title="DragonslayerThe1st" src="/legacy/{filename}" '
-        'allow="autoplay; fullscreen" '
-        'style="position:fixed;inset:0;width:100vw;height:100dvh;border:0;'
-        'display:block;background:#080609"></iframe>',
-        sanitize=False,
-    ).style("width:100vw;height:100vh;padding:0;margin:0")
+# Native NiceGUI pages. The old HTML/JS iframe bridge has been removed.
+THEME_NAMES = {w[0]: w[1] for w in WORLD_DATA}
+THEME_SYMBOLS = {w[0]: w[4] for w in WORLD_DATA}
+PROFILES = [
+    ("GitHub", "dragonslayer20121", "https://github.com/dragonslayer20121", "github"),
+    ("Roblox", "keshavthehindugod", "", "R"),
+    ("Discord", "deaddragon987", "", "D"),
+    ("Instagram", "Aayush Anil · @dragonslayerthe1st", "https://www.instagram.com/dragonslayerthe1st/", "◎"),
+    ("YouTube", "@dragonslayer64", "https://www.youtube.com/@dragonslayer64", "▶"),
+    ("Steam", "Not added yet", "", "S"),
+]
+HUB_URL = "https://user-name-hub.onrender.com/"
 
+NATIVE_CSS = r"""
+<style>
+:root{color-scheme:dark;--accent:#ef1738;--bg:#080609;--panel:#120d12;--muted:#b9aab3;--line:#38202a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0!important;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 48%),var(--bg)!important;color:#f8f3f5!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.q-page{background:transparent!important}.nicegui-content{padding:0!important}
+a{color:inherit;text-decoration:none}
+.ds-wrap{width:min(1120px,calc(100% - 34px));margin:auto;padding:18px 0 54px}
+.ds-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 0 20px;border-bottom:1px solid var(--line)}
+.ds-brand{font-size:14px;font-weight:950;letter-spacing:.13em;color:#fff}.ds-brand span{color:var(--accent)}
+.ds-links{display:flex;gap:8px;flex-wrap:wrap}.ds-links a,.ds-links button{border:1px solid var(--line);background:#ffffff08;border-radius:999px;padding:9px 12px;color:#c8c0c7;font-size:10px;font-weight:850;letter-spacing:.08em}
+.ds-links a:hover{border-color:var(--accent);color:#fff}
+.ds-hero{text-align:center;padding:62px 10px 42px}.ds-sigil{font-size:45px;color:var(--accent);filter:drop-shadow(0 0 20px var(--accent));cursor:pointer}
+.ds-kicker{font-size:10px;letter-spacing:.25em;color:var(--accent);font-weight:900;text-transform:uppercase}
+.ds-hero h1{font-size:clamp(42px,8vw,84px);line-height:.98;letter-spacing:-.055em;font-weight:1000;margin:14px 0;text-shadow:0 0 45px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ds-hero p{max-width:680px;margin:12px auto;color:#b9aeb7;line-height:1.8;font-size:14px}
+.ds-quote{color:var(--accent)!important;font-size:11px!important;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.ds-status{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:#c6bbc3;font-size:10px;letter-spacing:.1em}
+.ds-dot{width:7px;height:7px;border-radius:50%;background:#6add9c;box-shadow:0 0 12px #6add9c}
+.ds-section{margin:32px 0 44px}.ds-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.ds-head h2{font-size:17px;font-weight:950;letter-spacing:.08em;color:var(--accent);margin:0}.ds-head span{font-size:10px;color:#8f8490;letter-spacing:.12em}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ds-card{background:linear-gradient(145deg,#19131a,#0e0b10)!important;border:1px solid var(--line)!important;border-radius:16px!important;color:#f8f3f5!important;padding:19px!important;box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 7%,transparent)!important}
+.ds-card h3{font-size:14px;font-weight:900;letter-spacing:.04em;margin:5px 0 8px;color:#fff}
+.ds-card p{font-size:12px;line-height:1.7;color:#b5aab4;margin:6px 0 12px}
+.ds-symbol{font-size:26px;color:var(--accent);font-weight:950}
+.ds-eyebrow{font-size:9px;color:var(--accent);font-weight:900;letter-spacing:.17em}
+.ds-btn{background:var(--accent)!important;color:#090609!important;font-weight:950!important;letter-spacing:.08em;border-radius:999px!important;padding:8px 16px!important}
+.ds-btn-outline{border:1px solid color-mix(in srgb,var(--accent) 60%,transparent)!important;color:#fff!important;background:#ffffff08!important;border-radius:999px!important;font-weight:850!important}
+.ds-note{border-left:3px solid var(--accent);background:#ffffff08;padding:14px 17px;border-radius:0 12px 12px 0;color:#c0b5be;font-size:12px;line-height:1.7}
+.ds-footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 35px;text-align:center;color:#827782;font-size:10px;line-height:2;letter-spacing:.1em}
+.ds-world{min-height:230px;display:flex;flex-direction:column;gap:8px}.ds-world .q-btn{margin-top:auto;align-self:flex-start}
+.ds-world.active{border-color:var(--accent)!important;box-shadow:inset 0 0 35px color-mix(in srgb,var(--accent) 14%,transparent)!important}
+.ds-clockbar{position:fixed;right:14px;bottom:13px;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:13px;background:#090a12df;backdrop-filter:blur(10px);font-size:11px;font-weight:800}
+.ds-bars{display:flex;align-items:center;gap:3px;height:22px}.ds-bars i{width:3px;height:8px;background:var(--accent);border-radius:5px;animation:ds-wave .8s ease-in-out infinite alternate}.ds-bars i:nth-child(2n){animation-delay:.2s}.ds-bars i:nth-child(3n){animation-delay:.4s}
+@keyframes ds-wave{to{height:20px;opacity:.45}}
+.ds-sidebar{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:60;background:#0d0a10f5;border-right:1px solid var(--line);padding:22px 15px;transform:translateX(-100%);transition:transform .2s;display:flex;flex-direction:column;gap:9px}
+.ds-sidebar.open{transform:translateX(0)}.ds-sidebar .q-btn,.ds-sidebar a{justify-content:flex-start;width:100%}
+.ds-game-arena{height:270px;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:16px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 18%,transparent),#090609 72%)}
+.ds-orb{position:absolute!important;min-width:54px!important;width:54px;height:54px;border-radius:50%!important;background:var(--accent)!important;color:#090609!important;font-size:23px!important;box-shadow:0 0 26px var(--accent)!important}
+.ds-rank{display:grid;grid-template-columns:42px 1fr auto;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:12px}
+@media(max-width:640px){.ds-wrap{width:calc(100% - 22px)}.ds-hero{padding:42px 4px 32px}.ds-clockbar{right:7px;bottom:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+"""
+
+def native_theme_css() -> None:
+    color = theme_color()
+    ui.add_head_html(NATIVE_CSS + f'<style>:root{{--accent:{color}}}</style><meta name="theme-color" content="{color}">')
+
+def native_nav(active: str = "") -> None:
+    with ui.row().classes("ds-nav w-full items-center justify-between"):
+        ui.html('<a class="ds-brand" href="/">DRAGON<span>SLAYER</span> // HUB</a>')
+        with ui.row().classes("ds-links items-center"):
+            for label, path in [("MAIN HUB","/"),("WORLDS","/anime-worlds"),("SHADOW HUNT","/shadow-hunt"),("MINECRAFT","/minecraft"),("SETTINGS","/settings"),("HOW TO USE","/how-to")]:
+                ui.link(label, path).classes("active" if active == path else "")
+
+def native_shell(active: str = ""):
+    native_theme_css()
+    with ui.column().classes("ds-wrap"):
+        native_nav(active)
+
+def native_footer() -> None:
+    with ui.column().classes("ds-footer w-full"):
+        ui.label("MADE BY AAYUSH")
+        ui.label("OWNER: AAYUSH — DRAGONSLAYER THE 1ST").classes("font-bold")
+        ui.label("COLLABORATORS: CHATGPT · JINWOO")
+        ui.label("DRAGONSLAYER // HUB").classes("font-bold")
+
+def native_live_tools() -> None:
+    with ui.element("div").classes("ds-clockbar"):
+        with ui.element("div").classes("ds-bars"):
+            for _ in range(12): ui.element("i")
+        clock = ui.label("--:--:--")
+        clock.props("id=ds-native-clock")
+    ui.run_javascript("""(()=>{const e=document.getElementById('ds-native-clock');if(!e||e.dataset.ready)return;e.dataset.ready='1';const f=()=>e.textContent=new Date().toLocaleTimeString([], {hour12:true});f();setInterval(f,1000)})();""")
+
+def native_music_button() -> None:
+    state = {"on": False}
+    b = ui.button("♫ MUSIC: OFF").classes("ds-btn-outline")
+    def toggle():
+        state["on"] = not state["on"]
+        if state["on"]:
+            ui.run_javascript("""(()=>{if(window.__dsMusic){window.__dsMusic.ctx.resume();window.__dsMusic.master.gain.setTargetAtTime(.13,window.__dsMusic.ctx.currentTime,.2);return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),m=c.createGain(),f=c.createBiquadFilter();m.gain.value=.13;f.type='lowpass';f.frequency.value=720;f.connect(m);m.connect(c.destination);[65.41,130.81,164.81,196,246.94].forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===1?'triangle':'sine';o.frequency.value=hz;g.gain.value=[.22,.12,.075,.055,.025][i];o.connect(g);g.connect(f);o.start()});window.__dsMusic={ctx:c,master:m}})();""")
+            b.text = "♫ MUSIC: ON"
+        else:
+            ui.run_javascript("if(window.__dsMusic){window.__dsMusic.master.gain.setTargetAtTime(0,window.__dsMusic.ctx.currentTime,.15);window.setTimeout(()=>window.__dsMusic?.ctx.suspend(),250)}")
+            b.text = "♫ MUSIC: OFF"
+    b.on_click(toggle)
+
+def world_card(world: tuple, index: int) -> None:
+    wid, title, desc, color, symbol = world
+    active = theme_id() == wid
+    with ui.card().classes("ds-card ds-world" + (" active" if active else "")):
+        ui.label(f"WORLD {index:02d} // {title}").classes("ds-eyebrow")
+        ui.label(symbol).classes("ds-symbol").style(f"color:{color}")
+        ui.label(title).classes("text-sm font-black tracking-wider")
+        ui.label(desc).classes("text-xs text-grey-5")
+        ui.button("CURRENT WORLD ✓" if active else "SELECT WORLD ↗", on_click=lambda w=wid: set_theme(w)).classes("ds-btn" if active else "ds-btn-outline")
 
 @ui.page("/")
 def home_page():
-    original_page("index.html")
-
-
-@ui.page("/index.html")
-def home_alias_page():
-    original_page("index.html")
-
+    native_shell("/")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("♜").classes("ds-sigil")
+            ui.label("THE SHADOWS ARE WAITING").classes("ds-kicker")
+            ui.html("<h1>DRAGONSLAYER<br>THE 1ST</h1>")
+            ui.label("My links, games, and anime stuff — all in one place.").classes("text-sm text-grey-5")
+            ui.label("“You can run from the shadows. They still answer to me.”").classes("ds-quote")
+            ui.label("●  THIS IS MY CORNER OF THE INTERNET").classes("ds-status")
+        with ui.card().classes("ds-card w-full"):
+            ui.label("A QUICK NOTE // WORK IN PROGRESS").classes("ds-eyebrow")
+            ui.label("SITE NOTES").classes("text-lg font-black")
+            ui.label("I’m still adding links and checking that everything works well on phones. Some things may change as I go.").classes("text-sm text-grey-5")
+            ui.label("GAMES     ·     ANIME     ·     MY LINKS").classes("ds-eyebrow")
+        with ui.column().classes("ds-section w-full"):
+            with ui.row().classes("ds-head w-full"):
+                ui.label("✦  ADVENTURE SYSTEM").classes("text-lg font-black")
+                ui.label("TRAVEL · QUESTS · COLLECTION").classes("text-xs text-grey-6")
+            with ui.grid(columns=2).classes("w-full"):
+                with ui.card().classes("ds-card"):
+                    ui.label("WORLD TRAVEL").classes("ds-eyebrow")
+                    ui.label("THE MULTIVERSE GATE").classes("text-sm font-black")
+                    ui.label("Jump between themed worlds. Every trip adds to your explorer progress.")
+                    current = {"i": 0}
+                    travel_name = ui.label("SHADOW MONARCH").classes("font-black text-lg")
+                    travel_count = ui.label("WORLD 1 / 19").classes("text-xs text-grey-5")
+                    def travel():
+                        current["i"] = (current["i"] + 1) % len(WORLD_DATA)
+                        w = WORLD_DATA[current["i"]]
+                        travel_name.text = w[1]; travel_count.text = f"WORLD {current['i']+1} / 19"
+                    ui.button("TRAVEL TO NEXT WORLD ↗", on_click=travel).classes("ds-btn-outline")
+                with ui.card().classes("ds-card"):
+                    ui.label("DAILY MISSIONS").classes("ds-eyebrow")
+                    ui.label("TODAY'S QUESTS").classes("text-sm font-black")
+                    quests = [("Visit the Worlds page","quest_worlds"),("Open Shadow Hunt","quest_hunt"),("Visit Minecraft","quest_minecraft")]
+                    progress = app.storage.browser.get("daily_quests", {})
+                    for label, key in quests:
+                        checked = bool(progress.get(key, False))
+                        def mark(value, k=key):
+                            p = app.storage.browser.get("daily_quests", {})
+                            p[k] = value; app.storage.browser["daily_quests"] = p
+                        ui.checkbox(label, value=checked, on_change=lambda e,k=key: mark(e.value))
+                with ui.card().classes("ds-card"):
+                    ui.label("MILESTONES").classes("ds-eyebrow")
+                    ui.label("ACHIEVEMENTS").classes("text-sm font-black")
+                    visits = app.storage.browser.get("hub_visits", [])
+                    for label, threshold in [("FIRST STEP",1),("WORLD HOPPER",5),("MULTIVERSE EXPLORER",10)]:
+                        ui.label(("✓  " if len(visits)>=threshold else "◇  ")+label).classes("text-xs text-grey-5")
+                with ui.card().classes("ds-card"):
+                    ui.label("CHARACTER VAULT").classes("ds-eyebrow")
+                    ui.label("COLLECTION").classes("text-sm font-black")
+                    with ui.row().classes("w-full flex-wrap"):
+                        for name, symbol in [("Sung Jinwoo","♜"),("Rimuru","◉"),("Naruto","卍"),("Itachi","写"),("Spider-Man","蜘蛛"),("Steve","▦")]:
+                            with ui.column().classes("items-center p-2"):
+                                ui.label(symbol).classes("ds-symbol")
+                                ui.label(name).classes("text-xs")
+        with ui.column().classes("ds-section w-full"):
+            with ui.row().classes("ds-head w-full"):
+                ui.label("◆  MY IDENTITIES").classes("text-lg font-black")
+                ui.label("SELECT A PORTAL TO ENTER").classes("text-xs text-grey-6")
+            with ui.grid(columns=3).classes("w-full"):
+                for name, username, url, icon in PROFILES:
+                    with ui.card().classes("ds-card"):
+                        ui.label(icon).classes("ds-symbol")
+                        ui.label(name).classes("font-black")
+                        ui.label(username).classes("text-xs text-grey-5")
+                        if url:
+                            ui.button("VISIT PORTAL ↗", on_click=lambda u=url: ui.run_javascript(f"window.open({u!r},'_blank','noopener')")).classes("ds-btn-outline")
+                        else:
+                            ui.label("LINK NOT ADDED").classes("ds-eyebrow")
+                        ui.button("COPY USERNAME", on_click=lambda u=username: ui.run_javascript(f"navigator.clipboard.writeText({u!r})")).classes("ds-btn-outline")
+        with ui.row().classes("w-full items-center justify-center gap-3"):
+            native_music_button()
+            ui.button("SHARE WEBSITE ↗", on_click=lambda: ui.run_javascript(f"navigator.clipboard.writeText({HUB_URL!r})")).classes("ds-btn-outline")
+        native_footer()
+    native_live_tools()
 
 @ui.page("/anime-worlds")
 @ui.page("/anime-worlds.html")
 def worlds_page():
-    original_page("anime-worlds.html")
-
+    native_shell("/anime-worlds")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("WORLD SELECT // MULTIVERSE GATE").classes("ds-kicker")
+            ui.html("<h1>CHOOSE YOUR WORLD</h1>")
+            ui.label("Nineteen worlds. Nineteen different realities. Choose the one you want to enter.").classes("text-sm text-grey-5")
+            ui.label(f"CURRENT WORLD: {THEME_NAMES[theme_id()]}").classes("ds-status")
+        with ui.grid(columns=3).classes("w-full"):
+            for i, world in enumerate(WORLD_DATA, 1): world_card(world, i)
+        native_footer()
+    native_live_tools()
 
 @ui.page("/shadow-hunt")
 @ui.page("/shadow-hunt.html")
 def shadow_hunt_page():
-    original_page("shadow-hunt.html")
-
+    native_shell("/shadow-hunt")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("30 SECONDS · CATCH THE ORBS").classes("ds-kicker")
+            ui.html("<h1>SHADOW HUNT</h1>")
+            ui.label("Enter a nickname, start the hunt, and catch as many glowing orbs as you can.").classes("text-sm text-grey-5")
+        with ui.card().classes("ds-card w-full"):
+            name = ui.input("Player name", placeholder="Enter your player name", maxlength=18).classes("w-full")
+            stats = {"score":0,"time":30,"active":False,"name":""}
+            with ui.row().classes("w-full justify-around"):
+                score_label = ui.label("SCORE: 0").classes("font-black")
+                time_label = ui.label("TIME: 30s").classes("font-black")
+                player_label = ui.label("PLAYER: —").classes("font-black")
+            rank_label = ui.label("E-RANK HUNTER · 0 XP").classes("ds-eyebrow")
+            xp_bar = ui.linear_progress(value=0).classes("w-full")
+            message = ui.label("Enter your name and press START HUNT to begin.").classes("text-sm text-grey-5")
+            with ui.element("div").classes("ds-game-arena w-full") as arena:
+                orb = ui.button("✦", on_click=lambda: hit()).classes("ds-orb")
+                orb.style("display:none")
+            def finish():
+                if not stats["active"]: return
+                stats["active"] = False
+                earned = stats["score"] * 10 + 25
+                message.text = f"HUNT COMPLETE · {stats['score']} ORBS · +{earned} XP"
+                orb.style("display:none")
+                try: save_score(stats["name"], "shadow-hunt", stats["score"], earned)
+                except Exception: pass
+                refresh_board()
+            def hit():
+                if not stats["active"]: return
+                stats["score"] += 1
+                score_label.text = f"SCORE: {stats['score']}"
+                earned = stats["score"] * 10 + 25
+                rank = "E-RANK"
+                for threshold, title in [(100,"D-RANK"),(300,"C-RANK"),(650,"B-RANK"),(1100,"A-RANK"),(1800,"S-RANK"),(2800,"SHADOW COMMANDER"),(4200,"SHADOW MONARCH")]:
+                    if earned >= threshold: rank = title
+                rank_label.text = f"{rank} HUNTER · {earned} XP"
+                xp_bar.value = min(1, (earned % 100) / 100)
+                place_orb()
+            def place_orb():
+                x = random.randint(2, 82); y = random.randint(4, 72)
+                orb.style(f"display:block;left:{x}%;top:{y}%;")
+            def start_hunt():
+                player = clean_name(name.value)
+                if not player:
+                    ui.notify("Enter a nickname first.", color="warning"); return
+                stats.update(score=0,time=30,active=True,name=player)
+                score_label.text = "SCORE: 0"; time_label.text = "TIME: 30s"; player_label.text = f"PLAYER: {player}"
+                message.text = "GO! CATCH THE SHADOW ORBS."
+                place_orb()
+                def tick():
+                    if not stats["active"]: return
+                    stats["time"] -= 1
+                    time_label.text = f"TIME: {stats['time']}s"
+                    if stats["time"] <= 0: finish()
+                ui.timer(1.0, tick, once=False)
+            ui.button("START HUNT", on_click=start_hunt).classes("ds-btn")
+            ui.separator()
+            board_title = ui.label("GLOBAL LEADERBOARD — TOP 10").classes("text-sm font-black tracking-widest")
+            board = ui.column().classes("w-full")
+            def refresh_board():
+                board.clear()
+                try:
+                    records = read_scores("shadow-hunt")
+                    for i, row in enumerate(records[:10],1):
+                        with board:
+                            with ui.row().classes("ds-rank w-full"):
+                                ui.label(f"#{i}").classes("ds-eyebrow")
+                                ui.label(row["player_name"])
+                                ui.label(f'{row["score"]} pts · {row["xp"]} XP').classes("font-black")
+                    if not records: ui.label("No scores yet. Be the first Shadow Hunter.")
+                except Exception: ui.label("Global board unavailable until the database is connected.")
+            refresh_board()
+            ui.button("↻ REFRESH LEADERBOARD", on_click=refresh_board).classes("ds-btn-outline")
+        native_footer()
+    native_live_tools()
 
 @ui.page("/minecraft")
 @ui.page("/minecraft.html")
 def minecraft_page():
-    original_page("minecraft.html")
-
+    native_shell("/minecraft")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("THE BLOCKY SIDE OF THE HUB").classes("ds-kicker")
+            ui.html("<h1>MINECRAFT</h1>")
+            ui.label("Survive. Explore. Build something ridiculous. The original Minecraft experience — no mods, no modpacks, just vanilla Minecraft.").classes("text-sm text-grey-5")
+            ui.label("VANILLA ONLY · SURVIVAL FIRST").classes("ds-status")
+        with ui.grid(columns=2).classes("w-full"):
+            for symbol,title,desc in [
+                ("▦","SURVIVAL","Start with nothing, gather resources, craft your gear, build a base and work your way towards the End."),
+                ("⌂","BUILDING","Make starter houses, mega bases, villages, farms and detailed interiors using blocks available in the base game."),
+                ("◇","EXPLORATION","Find villages, shipwrecks, trial chambers, ancient cities, strongholds and new biomes."),
+                ("⌁","REDSTONE","Experiment with farms, doors, storage systems, item sorters and other contraptions using vanilla mechanics.")]:
+                with ui.card().classes("ds-card"):
+                    ui.label(symbol).classes("ds-symbol");ui.label(title).classes("font-black");ui.label(desc).classes("text-sm text-grey-5")
+        with ui.column().classes("ds-section w-full"):
+            ui.label("A CLASSIC SURVIVAL ROADMAP").classes("ds-head")
+            for number,title,desc in [("01","START","Collect wood, make tools and find food."),("02","SETTLE","Build shelter, mine ores and gear up."),("03","PREPARE","Explore, trade, enchant and find a stronghold."),("04","CONQUER","Reach the End, defeat the dragon and keep exploring.")]:
+                with ui.card().classes("ds-card w-full"):
+                    ui.label(f"{number} — {title}").classes("ds-eyebrow");ui.label(desc)
+            ui.label("Vanilla rule: Everything featured here should be achievable in unmodded Minecraft. Resource packs and shaders are optional visual changes; gameplay mods and modpack-only features are outside this page.").classes("ds-note")
+        native_footer()
+    native_live_tools()
 
 @ui.page("/settings")
 @ui.page("/settings.html")
 def settings_page():
-    original_page("settings.html")
-
+    native_shell("/settings")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("DISPLAY SETTINGS").classes("ds-kicker")
+            ui.html("<h1>GRAPHICS & PERFORMANCE</h1>")
+            ui.label("Choose how much animation you want. Your settings are saved in this browser.").classes("text-sm text-grey-5")
+        with ui.card().classes("ds-card w-full"):
+            ui.label("GRAPHICS PRESET").classes("ds-eyebrow")
+            preset = ui.radio(["LOW POWER","BALANCED","HIGH VISUALS"], value=str(app.storage.browser.get("graphics_preset","balanced")).upper().replace("LOW","LOW POWER").replace("HIGH","HIGH VISUALS")).props("inline")
+            embers = ui.switch("Ember particles", value=bool(app.storage.browser.get("setting_embers",True)))
+            mist = ui.switch("Animated mist", value=bool(app.storage.browser.get("setting_mist",True)))
+            scan = ui.switch("Scanline overlay", value=bool(app.storage.browser.get("setting_scanlines",True)))
+            reduced = ui.switch("Reduced motion", value=bool(app.storage.browser.get("setting_reduced",False)))
+            status = ui.label("")
+            def save_settings():
+                app.storage.browser["graphics_preset"] = {"LOW POWER":"low","BALANCED":"balanced","HIGH VISUALS":"high"}.get(preset.value,"balanced")
+                app.storage.browser["setting_embers"] = embers.value
+                app.storage.browser["setting_mist"] = mist.value
+                app.storage.browser["setting_scanlines"] = scan.value
+                app.storage.browser["setting_reduced"] = reduced.value
+                status.text = "SETTINGS SAVED IN THIS BROWSER."
+                ui.notify("Settings saved.", color="positive")
+            def reset_settings():
+                preset.value="BALANCED";embers.value=True;mist.value=True;scan.value=True;reduced.value=False
+                save_settings()
+            with ui.row():
+                ui.button("SAVE SETTINGS",on_click=save_settings).classes("ds-btn")
+                ui.button("RESET TO BALANCED",on_click=reset_settings).classes("ds-btn-outline")
+            ui.label("Recommended for slower laptops: LOW POWER + Reduced motion.").classes("ds-note")
+        native_footer()
+    native_live_tools()
 
 @ui.page("/how-to")
 @ui.page("/how-to.html")
 def how_to_page():
-    original_page("how-to.html")
-
+    native_shell("/how-to")
+    with ui.column().classes("w-full"):
+        with ui.column().classes("ds-hero w-full items-center"):
+            ui.label("QUICK GUIDE").classes("ds-kicker")
+            ui.html("<h1>HOW TO USE THE HUB</h1>")
+            ui.label("A quick guide to the main hub, all 19 worlds, profile links, graphics settings, and Shadow Hunt.").classes("text-sm text-grey-5")
+        guides = [
+            ("01 // THEMES","Choose your world","Open WORLDS and choose from 19 universes, including anime, superheroes, Indian cinema, Minecraft and more. Your selection is saved in this browser."),
+            ("02 // CHARACTER PORTAL","Click the site logo","The main hub's logo and portal open the character screen. Close it with the close control or Escape."),
+            ("03 // SOUND & EFFECTS","Customize the atmosphere","Use the music control for background ambience. Audio only starts after you turn it on."),
+            ("04 // PROFILES","Explore your links","Scroll to My Identities. Visit Portal opens a profile link, and Copy Username copies the name shown on the card."),
+            ("05 // SHADOW HUNT","Play the mini-game","Enter a nickname, start the round, then click the glowing orb as quickly as you can. You have 30 seconds."),
+            ("06 // GRAPHICS","Tune performance","Open Settings to choose a graphics preset and toggle particles, mist, scanlines and reduced motion.")
+        ]
+        with ui.grid(columns=2).classes("w-full"):
+            for kicker,title,desc in guides:
+                with ui.card().classes("ds-card"):
+                    ui.label(kicker).classes("ds-eyebrow");ui.label(title).classes("font-black");ui.label(desc).classes("text-sm text-grey-5")
+        ui.label("Quick tip: If an update doesn't appear, refresh with Ctrl + F5. Never enter passwords or private account details into public forms.").classes("ds-note")
+        native_footer()
+    native_live_tools()
 
 if __name__ in {"__main__", "__mp_main__"}:
     ui.run(
