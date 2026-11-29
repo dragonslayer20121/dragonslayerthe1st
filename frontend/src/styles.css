@@ -222,7 +222,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .app-shell.reduce-effects:before,.app-shell.reduce-effects:after{animation:none!important;opacity:.08}
 @keyframes mist-drift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.04)}}
 @keyframes ember-drift{from{background-position:0 0,42px 66px}to{background-position:0 -500px,42px -700px}}
-@media(prefers-reduced-motion:reduce){.hero-panel:after{animation:none!important;transform:none!important}.world-art-image{transition:none!important;transform:none!important}}}
+@media(prefers-reduced-motion:reduce){.hero-panel:after{animation:none!important;transform:none!important}.world-art-image{transition:none!important;transform:none!important}}
 
 .vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
 .vault-item{display:grid;justify-items:center;gap:6px;padding:10px 5px;border:1px solid #32232c;border-radius:9px;background:#0c090e;color:#776a72}
