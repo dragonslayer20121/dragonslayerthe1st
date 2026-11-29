@@ -442,16 +442,35 @@ def native_live_tools() -> None:
 
 def native_music_button() -> None:
     state = {"on": False}
+    volume = int(app.storage.user.get("music_volume", 18))
     b = ui.button("♫ MUSIC: OFF").classes("ds-btn-outline")
+    level = ui.slider(min=0, max=60, value=volume).props("label label-always").classes("w-36")
+    ui.label("VOLUME").classes("ds-eyebrow")
+    def change_volume(value):
+        app.storage.user["music_volume"] = int(value)
+        ui.run_javascript(f"if(window.__dsMusic)window.__dsMusic.master.gain.setTargetAtTime({int(value)/100:.3f},window.__dsMusic.ctx.currentTime,.12)")
+    level.on_value_change(lambda e: change_volume(e.value))
     def toggle():
         state["on"] = not state["on"]
         if state["on"]:
-            ui.run_javascript("""(()=>{if(window.__dsMusic){window.__dsMusic.ctx.resume();window.__dsMusic.master.gain.setTargetAtTime(.13,window.__dsMusic.ctx.currentTime,.2);return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),m=c.createGain(),f=c.createBiquadFilter();m.gain.value=.13;f.type='lowpass';f.frequency.value=720;f.connect(m);m.connect(c.destination);[65.41,130.81,164.81,196,246.94].forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===1?'triangle':'sine';o.frequency.value=hz;g.gain.value=[.22,.12,.075,.055,.025][i];o.connect(g);g.connect(f);o.start()});window.__dsMusic={ctx:c,master:m}})();""")
+            ui.run_javascript(f"""(()=>{{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(window.__dsMusic){{window.__dsMusic.ctx.resume();window.__dsMusic.master.gain.setTargetAtTime({volume/100:.3f},window.__dsMusic.ctx.currentTime,.2);return}}const c=new C(),m=c.createGain(),f=c.createBiquadFilter();m.gain.value={volume/100:.3f};f.type='lowpass';f.frequency.value=720;f.connect(m);m.connect(c.destination);[[65.41,.22,'sine'],[130.81,.12,'triangle'],[164.81,.075,'sine'],[196,.055,'sine'],[246.94,.025,'sine']].forEach(([hz,gain,type])=>{{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=hz;g.gain.value=gain;o.connect(g);g.connect(f);o.start()}});const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.075;lg.gain.value=95;lfo.connect(lg);lg.connect(f.frequency);lfo.start();window.__dsMusic={{ctx:c,master:m}}}})();""")
             b.text = "♫ MUSIC: ON"
         else:
             ui.run_javascript("if(window.__dsMusic){window.__dsMusic.master.gain.setTargetAtTime(0,window.__dsMusic.ctx.currentTime,.15);window.setTimeout(()=>window.__dsMusic?.ctx.suspend(),250)}")
             b.text = "♫ MUSIC: OFF"
     b.on_click(toggle)
+
+def native_sfx_button() -> None:
+    state = {"on": bool(app.storage.user.get("sfx_enabled", True))}
+    b = ui.button("SFX: ON" if state["on"] else "SFX: OFF").classes("ds-btn-outline")
+    def toggle():
+        state["on"] = not state["on"]
+        app.storage.user["sfx_enabled"] = state["on"]
+        b.text = "SFX: ON" if state["on"] else "SFX: OFF"
+        ui.run_javascript(f"window.__dsSfxEnabled={str(state['on']).lower()}")
+    b.on_click(toggle)
+    ui.run_javascript("window.__dsSfxEnabled=true")
+
 
 def world_card(world: tuple, index: int) -> None:
     wid, title, desc, color, symbol = world
@@ -476,6 +495,13 @@ def home_page():
             ui.label("My links, games, and anime stuff — all in one place.").classes("text-sm text-grey-5")
             ui.label("“You can run from the shadows. They still answer to me.”").classes("ds-quote")
             ui.label("●  THIS IS MY CORNER OF THE INTERNET").classes("ds-status")
+            portal = ui.dialog()
+            with portal, ui.card().classes("ds-card w-full"):
+                ui.label("A NEW POWER HAS AWAKENED").classes("ds-eyebrow")
+                ui.html("<h2 style='font-size:clamp(30px,6vw,56px);line-height:1.05;margin:12px 0'>ARISE,<br>SHADOW MONARCH</h2>")
+                ui.label("The portal is open. Your identities await beyond the shadows.").classes("text-sm text-grey-5")
+                ui.button("ENTER THE SHADOWS ↗", on_click=portal.close).classes("ds-btn")
+            ui.button("✦  OPEN CHARACTER PORTAL", on_click=portal.open).classes("ds-btn")
         with ui.card().classes("ds-card w-full"):
             ui.label("A QUICK NOTE // WORK IN PROGRESS").classes("ds-eyebrow")
             ui.label("SITE NOTES").classes("text-lg font-black")
@@ -538,9 +564,16 @@ def home_page():
                         else:
                             ui.label("LINK NOT ADDED").classes("ds-eyebrow")
                         ui.button("COPY USERNAME", on_click=lambda u=username: ui.run_javascript(f"navigator.clipboard.writeText({u!r})")).classes("ds-btn-outline")
-        with ui.row().classes("w-full items-center justify-center gap-3"):
+        with ui.row().classes("w-full items-center justify-center gap-3 flex-wrap"):
             native_music_button()
-            ui.button("SHARE WEBSITE ↗", on_click=lambda: ui.run_javascript(f"navigator.clipboard.writeText({HUB_URL!r})")).classes("ds-btn-outline")
+            native_sfx_button()
+            share = ui.dialog()
+            with share, ui.card().classes("ds-card"):
+                ui.label("SHARE THE HUB").classes("ds-eyebrow")
+                ui.label(HUB_URL).classes("text-sm")
+                ui.button("COPY WEBSITE LINK", on_click=lambda: ui.run_javascript(f"navigator.clipboard.writeText({HUB_URL!r})")).classes("ds-btn")
+                ui.button("CLOSE", on_click=share.close).classes("ds-btn-outline")
+            ui.button("SHARE WEBSITE ↗", on_click=share.open).classes("ds-btn-outline")
         native_footer()
     native_live_tools()
 
