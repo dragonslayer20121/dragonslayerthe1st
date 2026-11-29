@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09070b">
+<meta name="description" content="Choose from 19 themed worlds across anime, superheroes, Indian cinema, Minecraft, and more.">
+<meta property="og:url" content="https://user-name-hub.onrender.com/anime-worlds.html">
+<link rel="canonical" href="https://user-name-hub.onrender.com/anime-worlds.html">
+<title>Worlds — DRAGONSLAYER // HUB</title>
+<style>
+:root{color-scheme:dark;--red:#ef1738;--bg:#09070b;--panel:#100c12;--muted:#b9aeb8;--line:#ffffff18}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#36101b 0,transparent 48%),var(--bg);color:#fff;font-family:Inter,Segoe UI,Arial,sans-serif}
+a{color:inherit}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto;padding:24px 0 50px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0 22px;border-bottom:1px solid var(--line)}
+.brand{font-size:.95rem;font-weight:950;letter-spacing:.11em;text-decoration:none}.brand span{color:var(--red)}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap}.navlinks a{font-size:.72rem;letter-spacing:.1em;text-decoration:none;color:var(--muted)}.navlinks a:hover{color:var(--red)}
+header{text-align:center;padding:54px 0 30px}
+.eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.24em;color:var(--red)}
+h1{font-size:clamp(2.2rem,7vw,4.5rem);line-height:.98;letter-spacing:.025em;margin:14px 0}
+.subtitle{max-width:650px;margin:16px auto 0;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.world{--accent:#ef1738;--art:none;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:240px;padding:24px;border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);border-radius:15px;background-image:linear-gradient(140deg,color-mix(in srgb,var(--accent) 10%,#100c12),#100c12 66%);background-size:cover;background-position:center 28%;box-shadow:inset 0 0 26px #ffffff03;transition:transform .2s,border-color .2s,box-shadow .2s}.world>*{position:relative;z-index:1}
+.world.art-ready{background-image:linear-gradient(90deg,rgba(5,5,10,.94) 0%,rgba(5,5,10,.72) 52%,rgba(5,5,10,.28) 100%),var(--art),linear-gradient(140deg,color-mix(in srgb,var(--accent) 10%,#100c12),#100c12 66%)}
+.world:hover,.world.active{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 0 26px color-mix(in srgb,var(--accent) 13%,transparent)}
+.world:before{content:"";position:absolute;right:-28px;top:-44px;width:145px;height:145px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:50%;box-shadow:0 0 0 17px color-mix(in srgb,var(--accent) 4%,transparent),0 0 0 36px color-mix(in srgb,var(--accent) 3%,transparent);pointer-events:none}
+.world:before{display:none}
+.world-code{font-size:.67rem;font-weight:900;letter-spacing:.2em;color:var(--accent)}
+.world-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 0 4px;border:1px solid color-mix(in srgb,var(--accent) 62%,transparent);border-radius:13px;background:color-mix(in srgb,var(--accent) 13%,#09070b);color:var(--accent);font-family:Georgia,serif;font-size:1.75rem;font-weight:800;line-height:1;text-shadow:0 0 16px color-mix(in srgb,var(--accent) 48%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 9%,transparent),0 0 18px color-mix(in srgb,var(--accent) 8%,transparent)}
+.world-icon span{display:block}
+.world h2{margin:12px 0 9px}
+.world p{max-width:470px}
+
+.world h2{position:relative;margin:16px 0 9px;font-size:clamp(1.3rem,3.5vw,2rem);letter-spacing:.04em}
+.world p{position:relative;color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 0 22px;max-width:460px}
+.choose{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:#fff;font-weight:900;font-size:.72rem;letter-spacing:.09em;cursor:pointer}
+.choose:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.choose:focus-visible,.navlinks a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+#shadow{--accent:#ef1738;--art:url("https://channeln.gcdn.netmarble.com/channeln/Upload/0d74604c-3e97-4134-a06c-d66737f51aff.jpg")}#naruto{--accent:#ff8414;--art:url("https://naruto-official.com/special/wallpaper_gallery/month/jp/10.webp")}#black-clover{--accent:#f01836;--art:url("https://bclover.jp/assets/img/character/full/main/asta.png")}#bleach{--accent:#65c8ff;--art:url("https://bleach-anime.com/en/assets/img/character/thumb_01.jpg")}#tensura{--accent:#58e5d0;--art:url("https://www.ten-sura.com/assets/images/character/rimuru.png")}#jailer-2{--accent:#d6a84f;--art:url("https://m.media-amazon.com/images/M/MV5BYmE0MTFjOTYtMWYxNC00YjFjLTlhNzYtMWQ5ZDEwNjRmYzE1XkEyXkFqcGc%40._V1_.jpg")}#avengers{--accent:#65a9ff;--art:url("https://cdn.shopify.com/s/files/1/0556/7322/5423/files/avengers_endgame.jpg?v=1678265680")}#spider-verse{--accent:#e84dcb;--art:url("https://www.sonypictures.in/sites/india/files/2023-08/SPVKeyArt.jpg")}#spider-brand-new-day{--accent:#e52c43;--art:url("https://www.sonypictures.com/sites/default/files/styles/max_860x460/public/title-key-art/spidermanbrandnewday_onesheet_1400x2100_1.jpg?itok=hXKCyx3k")}#itachi{--accent:#d51f3b;--art:url("https://m.media-amazon.com/images/S/pv-target-images/e6e24c6811a107de10086e5572e0581361ea94723bbafa3262187b5dd392c049.jpg")}#boruto-roast{--accent:#b7a1ff;--art:url("https://pbs.twimg.com/media/FO3V2lAWQA4uMuV.jpg")}
+#message{min-height:24px;text-align:center;color:var(--muted);font-size:.82rem;margin:22px 0 0}
+footer{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);text-align:center;color:#786d74;font-size:.72rem;letter-spacing:.1em;line-height:2}footer strong{color:var(--red)}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.world{min-height:215px}header{padding-top:38px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:650px){
+  .wrap{width:92%}
+  nav{align-items:flex-start;flex-direction:column;gap:12px;padding-bottom:16px}
+  .navlinks{width:100%;gap:8px}
+  .navlinks a{display:inline-flex;align-items:center;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.66rem}
+  header{padding:38px 0 24px}
+  h1{font-size:clamp(2.25rem,12vw,4rem);letter-spacing:.025em}
+  .subtitle{font-size:.92rem;line-height:1.65}
+  .world{padding:20px;min-height:0}
+  .choose{min-height:44px;width:100%}
+}
+  
+#life-cycle{--accent:#b8a5c9;--art:url("https://cdn.cforp.io/cdn/Ressources-PED/Mission-science/inc/2e/AdobeStock_282912725.jpg")}
+#life-cycle .life-track{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:10px 0 18px;padding-top:16px}
+#life-cycle .life-track:before{content:"";position:absolute;left:7%;right:7%;top:22px;height:2px;background:#b8a5c966}
+#life-cycle .life-progress{position:absolute;left:7%;top:19px;width:0;height:6px;border-radius:8px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:lifeJourney 8s linear infinite}
+#life-cycle .life-stage{position:relative;z-index:1;text-align:center;color:#e6ddec;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+#life-cycle .life-stage b{display:grid;place-items:center;width:22px;height:22px;margin:0 auto 9px;border:2px solid var(--accent);border-radius:50%;background:#17111e;font-size:.62rem}
+#life-cycle .life-caption{color:#c9bbd1;font-size:.82rem;line-height:1.6;margin:0 0 16px}
+@keyframes lifeJourney{0%{width:0}25%{width:28%}50%{width:57%}75%{width:86%}100%{width:86%}}
+@media(prefers-reduced-motion:reduce){#life-cycle .life-progress{animation:none;width:86%}}
+
+
+#hunter-x-hunter{--accent:#72df9b;--art:url("https://www.chicswipe.com/media/2026/05/gon-freecss-cinematic-forest-journey-desktop-wallpaper.jpg?v=1779644786217")}
+#thalapathy-vijay{--accent:#e7c46a;--art:url("https://www.livemint.com/lm-img/img/2023/11/06/1600x900/Vijay_Leo_1698036607463_1699245599104.png")}
+#kgf-rocky{--accent:#d9a45b;--art:url("https://media.assettype.com/tnm%2Fimport%2Fsites%2Fdefault%2Ffiles%2FKGF_yash_poster.jpg")}
+#pushpa{--accent:#d9783c;--art:url("https://images.moviebuff.com/f4ed0878-6954-41f1-858e-4a4cc37985ee?w=1000")}
+#kantara{--accent:#d9a84f;--art:url("https://media.assettype.com/deccanherald/2025-12-11/c5s4t2pd/Kantara.jpg?w=undefined")}
+#berserk-guts{--accent:#a92d3d;--art:url("https://cdn.sweezy-wallpapers.com/wallpapers/c76da2cc-afef-415d-9fb3-f9424562f66c/guts-berserk-dark-fantasy-warrior-desktop-wallpaper-variant_2k.jpg")}
+#minecraft{--accent:#73d477;--art:url("https://cdn.shopify.com/s/files/1/0544/6385/6835/articles/minecraft-steve_520x500_1e24ad84-e363-4058-9dbc-a8d6dfed16d7.png?v=1736853225")}
+
+
+    /* Smooth rendering: keep the atmosphere while reducing costly effects on everyday devices. */
+    .animated-backdrop:before,.animated-backdrop:after{filter:none!important}
+    .site-sidebar,.share-modal,.portal-close{backdrop-filter:none!important}
+    .card,.feature-panel,.feature-progress span{transition:transform .18s ease,border-color .18s ease,background-color .18s ease}
+    @media(max-width:900px){.cursor-aura,.cursor-glow-dot{display:none!important}.animated-backdrop:before,.animated-backdrop:after{animation:none!important;filter:none!important}.character-portal .portal-art{animation:none!important;transform:none!important}}
+    @media(max-width:600px){.card{animation-duration:.35s}.site-sidebar{box-shadow:0 8px 24px #0008}.share-modal{background:#050308f2}}
+    @media(prefers-reduced-motion:reduce){.travel-stage:before{animation:none!important}.travel-stage.traveling{animation:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main navigation">
+<a class="brand" href="index.html">DRAGON<span>SLAYER</span> // HUB</a>
+<div class="navlinks"><a href="index.html">MAIN HUB ↗</a><a href="minecraft.html">MINECRAFT ↗</a><a href="how-to.html">HOW TO USE ↗</a><a href="settings.html">GRAPHICS & SETTINGS ↗</a></div>
+</nav>
+<header>
+<div class="eyebrow">MULTIVERSE SELECT // 019 WORLDS</div>
+<h1>CHOOSE YOUR<br>WORLD</h1>
+<p class="subtitle">Choose a universe. Each world brings its own colours, atmosphere, and effects to your hub.</p>
+</header>
+<main class="grid" aria-label="Available worlds">
+<article class="world" id="shadow">
+<div class="world-code">WORLD 01 // DEFAULT</div>
+<div class="world-icon" aria-hidden="true"><span>♛</span></div>
+<h2>THE SHADOW MONARCH</h2>
+<p>Command the darkness. A black-and-crimson realm shaped by shadow soldiers, monarch authority, and an awakening beyond limits.</p>
+<button class="choose" type="button" data-theme="shadow">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="naruto">
+<div class="world-code">WORLD 02 // WILL OF FIRE</div>
+<div class="world-icon" aria-hidden="true"><span>◎</span></div>
+<h2>NARUTO — SHINOBI LEGACY</h2>
+<p>Feel the Will of Fire. A world of shinobi bonds, hidden villages, sealing arts, and the blazing resolve of the Nine-Tails.</p>
+<button class="choose" type="button" data-theme="naruto">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="black-clover">
+<div class="world-code">WORLD 03 // ANTI-MAGIC</div>
+<div class="world-icon" aria-hidden="true"><span>♣</span></div>
+<h2>BLACK CLOVER — WIZARD KING</h2>
+<p>Break past your limits. Enter a realm of grimoires, rival squads, anti-magic, and the relentless climb toward the Wizard King.</p>
+<button class="choose" type="button" data-theme="black-clover">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="bleach">
+<div class="world-code">WORLD 04 // SOUL REAPER</div>
+<div class="world-icon" aria-hidden="true"><span>⚔</span></div>
+<h2>BLEACH — SOUL REAPER</h2>
+<p>Unleash spiritual pressure. A realm of Zanpakutō, Soul Reapers, hollow masks, and battles that reach beyond life and death.</p>
+<button class="choose" type="button" data-theme="bleach">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="tensura">
+<div class="world-code">WORLD 05 // DEMON SLIME</div>
+<div class="world-icon" aria-hidden="true"><span>◆</span></div>
+<h2>TENSURA — RIMURU TEMPEST</h2>
+<p>Build a nation from the impossible. Azure magic, monster allies, evolving skills, and the calm authority of Rimuru Tempest.</p>
+<button class="choose" type="button" data-theme="tensura">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="jailer-2">
+<div class="world-code">WORLD 06 // TIGER RETURNS</div>
+<div class="world-icon" aria-hidden="true"><span>虎</span></div>
+<h2>JAILER 2 — TIGER'S RETURN</h2>
+<p>Step into a larger-than-life underworld. A dark gold-and-crimson tribute to Tiger Muthuvel Pandian and the Jailer legacy.</p>
+<button class="choose" type="button" data-theme="jailer-2">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="avengers">
+<div class="world-code">WORLD 07 // EARTH'S MIGHTIEST</div>
+<div class="world-icon" aria-hidden="true"><span>A</span></div>
+<h2>MARVEL — AVENGERS</h2>
+<p>Assemble Earth's Mightiest Heroes. A cinematic world of heroic alliances, cosmic threats, and the power to stand together.</p>
+<button class="choose" type="button" data-theme="avengers">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="spider-verse">
+<div class="world-code">WORLD 08 // INTO THE SPIDER-VERSE</div>
+<div class="world-icon" aria-hidden="true"><span>⌘</span></div>
+<h2>SPIDER-MAN — ACROSS THE SPIDER-VERSE</h2>
+<p>Leap between dimensions. Neon colours, glitch energy, web-slinging heroes, and the infinite possibilities of the Spider-Verse.</p>
+<button class="choose" type="button" data-theme="spider-verse">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="spider-brand-new-day">
+<div class="world-code">WORLD 09 // A NEW DAY</div>
+<div class="world-icon" aria-hidden="true"><span>✣</span></div>
+<h2>SPIDER-MAN — BRAND NEW DAY</h2>
+<p>A new chapter begins in New York. Classic red-and-blue hero energy, street-level adventures, and a fresh start for Spider-Man.</p>
+<button class="choose" type="button" data-theme="spider-brand-new-day">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="itachi">
+<div class="world-code">WORLD 10 // AKATSUKI · SHARINGAN</div>
+<div class="world-icon" aria-hidden="true"><span>写</span></div>
+<h2>ITACHI UCHIHA — THE SHARINGAN</h2>
+<p>Enter the world of the Uchiha prodigy. Crimson Sharingan light, silent crows, masterful genjutsu, and the shadowed path of the Akatsuki.</p>
+<button class="choose" type="button" data-theme="itachi">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="boruto-roast">
+<div class="world-code">WORLD 11 // THE NEXT GENERATION… APPARENTLY</div>
+<div class="world-icon" aria-hidden="true"><span>?</span></div>
+<h2>BORUTO — THE “TOTALLY NOT NARUTO” ERA</h2>
+<p>Where the old legends get handed off, the power-ups arrive at suspicious speed, and apparently every parent passes down prodigy-level talent in every possible way. Average was removed from the bloodline.</p>
+<div class="world-code" style="margin:0 0 8px">THE BORUTO SPEEDRUN // SPOILERS</div>
+<ul style="position:relative;color:var(--muted);font-size:.84rem;line-height:1.7;margin:0 0 20px;padding-left:20px">
+<li>Used Shadow Clones before even entering the Academy.</li>
+<li>Had three chakra natures — Wind, Lightning and Water — while still a young genin.</li>
+<li>Accidentally created the Vanishing Rasengan by adding Lightning Release.</li>
+<li>Learned the Rasengan in just a few days of training.</li>
+<li>Helped bring down Momoshiki Ōtsutsuki as a kid, with Naruto and Sasuke supporting the battle.</li>
+<li>After training under Sasuke, picked up advanced Uchiha-style skills; later developed Rasengan: Uzuhiko and his own Flying Thunder God-style space-time technique.</li>
+<li>As a teenager, overwhelmed Code and stood against the Divine Trees.</li>
+</ul>
+<p style="margin-top:0">Kakashi and Sasuke were legendary prodigies too — but Boruto's résumé started looking like a veteran's before he was even old enough to drive. Average was removed from the bloodline. A playful roast-world for the sequel era.</p>
+<button class="choose" type="button" data-theme="boruto-roast">SELECT WORLD ↗</button>
+</article>
+
+<article class="world" id="life-cycle">
+<div class="world-code">WORLD 12 // THE HUMAN LIFE SPEEDRUN</div>
+<div class="world-icon" aria-hidden="true"><span>⌛</span></div>
+<h2>BORN TO STUDY. WORK. REPEAT. DIE.</h2>
+<p>Humanity's most questionable life tutorial: arrive as a baby, get sent to school, spend years studying for a job, work until retirement, then roll credits. Who designed this system?</p>
+<div class="life-track" aria-label="A looping timeline from baby to student to worker to grave">
+<div class="life-progress"></div>
+<div class="life-stage"><b>1</b>BABY</div>
+<div class="life-stage"><b>2</b>STUDENT</div>
+<div class="life-stage"><b>3</b>JOB</div>
+<div class="life-stage"><b>4</b>GRAVE</div>
+</div>
+<p class="life-caption">BABY: "Welcome to life."<br>STUDENT: "Study or else."<br>JOB: "Work or else."<br>GRAVE: "Finally, no more deadlines."</p>
+<div class="world-code" style="margin:0 0 8px">THE OFFICIAL HUMAN QUESTLINE</div>
+<p>Born → school → exams → more exams → job → bills → retirement (maybe) → credits. The system calls it a successful life. The student calls it a scam.</p>
+<button class="choose" type="button" data-theme="life-cycle">SELECT WORLD ↗</button>
+</article>
+
+<article class="world" id="hunter-x-hunter">
+<div class="world-code">WORLD 13 // HUNTER EXAMINATION</div>
+<div class="world-icon" aria-hidden="true"><span>✦</span></div>
+<h2>HUNTER × HUNTER</h2>
+<p>Enter a world of Nen, dangerous exams, impossible journeys, and unforgettable rivalries. Follow Gon, Killua, Kurapika and Leorio beyond the limits of an ordinary adventure.</p>
+<button class="choose" type="button" data-theme="hunter-x-hunter">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="thalapathy-vijay">
+<div class="world-code">WORLD 14 // THALAPATHY</div>
+<div class="world-icon" aria-hidden="true"><span>★</span></div>
+<h2>VIJAY — THE THALAPATHY WORLD</h2>
+<p>A tribute to Vijay's cinematic universe: mass moments, memorable roles, sharp style, punchy action, and the unmistakable big-screen energy of Thalapathy.</p>
+<button class="choose" type="button" data-theme="thalapathy-vijay">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="kgf-rocky">
+<div class="world-code">WORLD 15 // THE EMPIRE OF GOLD</div>
+<div class="world-icon" aria-hidden="true"><span>₭</span></div>
+<h2>KGF — ROCKY BHAI</h2>
+<p>From the streets to the gold fields, enter Rocky's world of ambition, power, loyalty, and a kingdom built with an unbreakable will.</p>
+<button class="choose" type="button" data-theme="kgf-rocky">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="pushpa">
+<div class="world-code">WORLD 16 // THE RULE</div>
+<div class="world-icon" aria-hidden="true"><span>♠</span></div>
+<h2>PUSHPA — THE RULE</h2>
+<p>Enter Pushpa Raj's rugged world of grit, swagger, forest trails, and a rise that refuses to bow. Thaggede Le.</p>
+<button class="choose" type="button" data-theme="pushpa">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="kantara">
+<div class="world-code">WORLD 17 // DIVINE ROOTS</div>
+<div class="world-icon" aria-hidden="true"><span>ॐ</span></div>
+<h2>KANTARA — THE DIVINE MYSTERY</h2>
+<p>A world rooted in the land, its people, ancient traditions, and the mysterious force that watches over the forest. A tribute to Kantara's atmosphere and folklore.</p>
+<button class="choose" type="button" data-theme="kantara">SELECT WORLD ↗</button>
+</article>
+<article class="world" id="berserk-guts">
+<div class="world-code">WORLD 18 // THE BLACK SWORDSMAN</div>
+<div class="world-icon" aria-hidden="true"><span>⚔</span></div>
+<h2>BERSERK — GUTS, THE ONE WHO SUFFERED THE MOST</h2>
+<p>Enter the dark fantasy world of Berserk. Guts endured a life marked by relentless hardship, betrayal, and loss—and kept fighting to survive. A tribute to the Black Swordsman.</p>
+<button class="choose" type="button" data-theme="berserk-guts">SELECT WORLD ↗</button>
+</article>
+
+<article class="world" id="minecraft">
+<div class="world-code">WORLD 19 // THE BLOCKY OVERWORLD</div>
+<div class="world-icon" aria-hidden="true"><span>▦</span></div>
+<h2>MINECRAFT — VANILLA SURVIVAL</h2>
+<p>Start with nothing and shape your own world. Gather resources, build a home, explore biomes, master redstone, visit the Nether, and take on the Ender Dragon — all in pure vanilla Minecraft.</p>
+<button class="choose" type="button" data-theme="minecraft">SELECT WORLD ↗</button>
+</article>
+</main>
+<p id="message" aria-live="polite">CURRENT WORLD: checking saved theme…</p>
+<footer>MADE BY AAYUSH · WORLDS<br><strong>OWNER: AAYUSH — DRAGONSLAYER THE 1ST</strong><br>COLLABORATORS: CHATGPT · JINWOO</footer>
+</div>
+<script>
+(() => {
+  const valid = ["shadow","naruto","black-clover","bleach","tensura","jailer-2","avengers","spider-verse","spider-brand-new-day","itachi","boruto-roast","life-cycle","hunter-x-hunter","thalapathy-vijay","kgf-rocky","pushpa","kantara","berserk-guts","minecraft"];
+  let current = "shadow";
+  try {
+    const saved = localStorage.getItem("identityHubTheme");
+    if (valid.includes(saved)) current = saved;
+  } catch {}
+  const message = document.querySelector("#message");
+  const paint = () => {
+    document.querySelectorAll(".world").forEach(card => {
+      const active = card.id === current;
+      card.classList.toggle("active", active);
+      const button = card.querySelector("button");
+      button.textContent = active ? "CURRENT WORLD ✓" : "SELECT WORLD ↗";
+    });
+    message.textContent = "CURRENT WORLD: " + current.toUpperCase().replace("-"," ") + " // SELECT A WORLD TO SWITCH";
+  };
+  document.querySelectorAll("[data-theme]").forEach(button => {
+    button.addEventListener("click", () => {
+      current = button.dataset.theme;
+      try { localStorage.setItem("identityHubTheme", current); } catch {}
+      paint();
+      message.textContent = "WORLD SET: " + current.toUpperCase().replace("-"," ") + " // RETURNING TO THE HUB…";
+      window.setTimeout(() => { window.location.href = "index.html"; }, 450);
+    });
+  });
+  paint();
+
+  // Load decorative card artwork only as cards approach the viewport.
+  const cards = document.querySelectorAll(".world");
+  if ("IntersectionObserver" in window) {
+    const artObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("art-ready");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "240px 0px" });
+    cards.forEach(card => artObserver.observe(card));
+  } else {
+    cards.forEach(card => card.classList.add("art-ready"));
+  }
+})();
+</script>
+<style id="siteMusicStyle">
+#siteMusicToggle{position:fixed;right:16px;bottom:16px;z-index:99999;padding:11px 15px;border:1px solid #ef3753;border-radius:10px;background:rgba(17,8,14,.94);color:#fff;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 8px 28px #0007;backdrop-filter:blur(10px)}
+#siteMusicToggle:hover{background:#35101d;border-color:#ff7184}
+@media(max-width:600px){#siteMusicToggle{right:10px;bottom:10px;padding:10px 12px}}
+</style>
+<button id="siteMusicToggle" type="button" aria-pressed="false">♫ MUSIC: OFF</button>
+
+
+<style id="hub-live-tools-style">
+#hub-live-tools{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid rgba(255,70,110,.35);border-radius:14px;background:rgba(9,10,18,.78);color:#f8f7ff;box-shadow:0 5px 22px rgba(0,0,0,.22);backdrop-filter:blur(7px);font:600 12px/1.2 system-ui,sans-serif;contain:layout paint;pointer-events:none}
+#hub-live-tools canvas{display:block;width:92px;height:25px;opacity:.92}
+#hub-live-clock{white-space:nowrap;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#hub-live-tools{right:8px;bottom:8px;gap:7px;padding:6px 8px}#hub-live-tools canvas{width:66px;height:21px}#hub-live-clock{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#hub-live-tools canvas{opacity:.65}}
+</style>
+<div id="hub-live-tools" aria-label="Live clock and music visualizer">
+  <canvas id="hub-audio-visualizer" width="184" height="50" aria-label="Audio visualizer"></canvas>
+  <span id="hub-live-clock">--:--:--</span>
+</div>
+<script id="hub-live-tools-script">
+(()=> {
+  const canvas=document.getElementById("hub-audio-visualizer"),clock=document.getElementById("hub-live-clock");
+  if(!canvas||!clock)return;
+  const g=canvas.getContext("2d",{alpha:true});if(!g)return;
+  let analyser=null,data=null,lastFrame=0,raf=0,phase=0;
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NativeConnect=window.AudioNode&&AudioNode.prototype.connect;
+  if(NativeConnect&&!AudioNode.prototype.__hubVisualizerHook){
+    AudioNode.prototype.__hubVisualizerHook=true;
+    AudioNode.prototype.connect=function(destination,...args){
+      const ctx=this.context;
+      if(destination&&ctx&&destination===ctx.destination&&args.length===0){
+        try{
+          if(!ctx.__hubAnalyser){ctx.__hubAnalyser=ctx.createAnalyser();ctx.__hubAnalyser.fftSize=128;ctx.__hubAnalyser.smoothingTimeConstant=.82;ctx.__hubAnalyser.connect(ctx.destination);}
+          this.connect(ctx.__hubAnalyser);analyser=ctx.__hubAnalyser;data=new Uint8Array(analyser.frequencyBinCount);return destination;
+        }catch(e){}
+      }
+      return NativeConnect.call(this,destination,...args);
+    };
+  }
+  function updateClock(){const d=new Date();clock.textContent=d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});}
+  updateClock();setInterval(updateClock,1000);
+  function draw(t){
+    raf=0;if(document.hidden)return;
+    if(t-lastFrame<48){raf=requestAnimationFrame(draw);return;}lastFrame=t;
+    const w=canvas.width,h=canvas.height,bars=23;
+    g.clearRect(0,0,w,h);
+    if(analyser&&data)analyser.getByteFrequencyData(data);
+    const bw=5,gap=3;
+    for(let i=0;i<bars;i++){
+      let v;
+      if(analyser&&data){v=data[Math.min(data.length-1,Math.floor(i/bars*data.length))]/255;}
+      else {v=.12+.24*Math.abs(Math.sin(phase+i*.42))*Math.abs(Math.sin(phase*.61+i*.16));}
+      if(reduced)v=.2;
+      const bh=Math.max(3,v*(h-5)),x=i*(bw+gap),y=(h-bh)/2;
+      g.fillStyle="rgba(255,"+(65+Math.floor(i/bars*90))+", "+(112+Math.floor(i/bars*95))+", "+(.55+v*.4)+")";
+      g.fillRect(x,y,bw,bh);
+    }
+    phase+=.075;raf=requestAnimationFrame(draw);
+  }
+  function start(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else start();});
+  start();
+})();
+</script>
+  <script src="music.js"></script>
+</body>
+</html>
