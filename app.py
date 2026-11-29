@@ -11,6 +11,10 @@ import psycopg
 from fastapi import HTTPException, Query
 from nicegui import app, ui
 
+# Serve the original, fully interactive site bundle unchanged during the fidelity migration.
+app.add_static_files("/legacy", "frontend/public/legacy")
+app.add_static_files("/art", "frontend/public/art")
+
 # DragonslayerThe1st — Python-first NiceGUI rebuild.
 # UI, navigation, interactions and game rules are defined in Python.
 # NiceGUI renders them in the browser; CSS supplies the visual effects.
@@ -334,254 +338,68 @@ def api_submit(payload: dict[str, Any]):
     except Exception:
         raise HTTPException(status_code=503, detail="Leaderboard database is not connected yet")
 
+def original_page(filename: str) -> None:
+    """Render the original page bundle edge-to-edge while Python owns the app server and APIs.
+
+    Keeping the original documents intact is the only reliable way to preserve their exact
+    spacing, typography, artwork, transitions, portal interactions and browser-side effects
+    during the staged Python migration.
+    """
+    ui.add_head_html("""
+      <style>
+        html,body,#q-app,.nicegui-content{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden!important}
+        body{background:#080609!important}
+        .nicegui-content{max-width:none!important}
+      </style>
+    """)
+    ui.html(
+        f'<iframe title="DragonslayerThe1st" src="/legacy/{filename}" '
+        'allow="autoplay; fullscreen" '
+        'style="position:fixed;inset:0;width:100vw;height:100dvh;border:0;'
+        'display:block;background:#080609"></iframe>',
+        sanitize=False,
+    ).style("width:100vw;height:100vh;padding:0;margin:0")
+
+
 @ui.page("/")
 def home_page():
-    shell("/")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("THE SHADOWS ARE WAITING").classes("ds-kicker")
-        ui.label("DRAGONSLAYER\nTHE 1ST").classes("text-white text-center font-black").style("font-size:clamp(42px,8vw,86px);line-height:.98;letter-spacing:-.055em;white-space:pre-line")
-        ui.label("My links, games, and anime stuff — all in one place.").classes("text-grey-4")
-        ui.label("“You can run from the shadows. They still answer to me.”").classes("ds-quote")
-        ui.label("●  THIS IS MY CORNER OF THE INTERNET").classes("ds-status")
-        with ui.row().classes("justify-center gap-3 mt-4 flex-wrap"):
-            ui.button("ENTER THE WORLDS ↗", on_click=lambda: ui.navigate.to("/anime-worlds")).classes("ds-btn")
-            ui.button("PLAY SHADOW HUNT ✦", on_click=lambda: ui.navigate.to("/shadow-hunt")).classes("ds-btn-outline")
-    with ui.column().classes("ds-section w-full"):
-        with ui.row().classes("ds-section-head w-full"):
-            ui.label("SITE NOTES").classes("text-lg font-black")
-            ui.label("WORK IN PROGRESS")
-        with ui.card().classes("ds-card w-full"):
-            ui.label("A QUICK NOTE").classes("ds-eyebrow")
-            ui.label("A personal hub for anime worlds, games, Minecraft and projects. I’m refining the Python version before expanding it further.").classes("text-grey-4")
-            with ui.row().classes("gap-2"):
-                for tag in ["GAMES", "ANIME", "MY LINKS"]:
-                    ui.label(tag).classes("ds-tag")
-    with ui.column().classes("ds-section w-full"):
-        with ui.row().classes("ds-section-head w-full"):
-            ui.label("✦ ADVENTURE SYSTEM")
-            ui.label("TRAVEL · QUESTS · COLLECTION")
-        with ui.grid(columns=2).classes("w-full gap-4"):
-            with ui.card().classes("ds-card"):
-                ui.label("WORLD TRAVEL").classes("ds-eyebrow")
-                ui.label("THE MULTIVERSE GATE").classes("text-lg font-black")
-                ui.label("Jump between themed worlds. Every trip adds to your explorer progress.").classes("text-grey-4 text-sm")
-                ui.button("EXPLORE 19 WORLDS ↗", on_click=lambda: ui.navigate.to("/anime-worlds")).classes("ds-btn")
-            with ui.card().classes("ds-card"):
-                ui.label("DAILY MISSIONS").classes("ds-eyebrow")
-                ui.label("TODAY'S QUESTS").classes("text-lg font-black")
-                ui.label("Explore a world, play Shadow Hunt, and visit the Minecraft corner.").classes("text-grey-4 text-sm")
-                ui.label("□  Choose a world\n□  Play one round\n□  Check out Minecraft").classes("text-grey-4 text-sm")
-            with ui.card().classes("ds-card"):
-                ui.label("MILESTONES").classes("ds-eyebrow")
-                ui.label("ACHIEVEMENTS").classes("text-lg font-black")
-                for badge in ["MULTIVERSE EXPLORER", "SHADOW HUNTER", "BLOCK BUILDER"]:
-                    ui.label("✦  " + badge).classes("ds-tag")
-            with ui.card().classes("ds-card"):
-                ui.label("CHARACTER VAULT").classes("ds-eyebrow")
-                ui.label("COLLECTION").classes("text-lg font-black")
-                ui.label("Discover the characters and universes represented throughout the worlds collection.").classes("text-grey-4 text-sm")
-                ui.button("OPEN WORLDS", on_click=lambda: ui.navigate.to("/anime-worlds")).classes("ds-btn-outline")
-    with ui.column().classes("ds-section w-full"):
-        with ui.row().classes("ds-section-head w-full"):
-            ui.label("◆ MY IDENTITIES")
-            ui.label("SELECT A PORTAL TO ENTER")
-        with ui.grid(columns=3).classes("w-full gap-3"):
-            for label, detail in [("GAMING", "Game profiles and worlds"), ("ANIME", "Favourite anime universes"), ("PROJECTS", "Things built by Aayush")]:
-                with ui.card().classes("ds-card"):
-                    ui.label(label).classes("ds-eyebrow")
-                    ui.label(detail).classes("text-grey-4 text-sm")
-        ui.label("A couple of links are still missing. They’ll be added when they’re ready. Never share passwords or private account details here.").classes("ds-note w-full")
-    leaderboard_panel("all")
-    with ui.row().classes("items-center gap-3 mt-4"):
-        music_control()
-        ui.button("GRAPHICS & SETTINGS", on_click=lambda: ui.navigate.to("/settings")).classes("ds-btn-outline")
-    footer()
-    live_tools()
+    original_page("index.html")
+
+
+@ui.page("/index.html")
+def home_alias_page():
+    original_page("index.html")
+
 
 @ui.page("/anime-worlds")
+@ui.page("/anime-worlds.html")
 def worlds_page():
-    shell("/anime-worlds")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("MULTIVERSE SELECT // 019 WORLDS").classes("ds-kicker")
-        ui.label("CHOOSE YOUR\nWORLD").style("font-size:clamp(38px,7vw,72px);line-height:1;white-space:pre-line;font-weight:1000;letter-spacing:-.05em")
-        ui.label("Choose a universe. Each world brings its own colours, atmosphere, and effects to your hub.").classes("text-grey-4")
-        ui.label("CURRENT WORLD: " + WORLD_BY_ID[theme_id()][1]).classes("ds-tag")
-    with ui.element("div").classes("ds-grid ds-shell"):
-        for wid, title, desc, color, symbol in WORLD_DATA:
-            with ui.card().classes("ds-card ds-world-card"):
-                ui.label(f"WORLD {WORLD_DATA.index((wid,title,desc,color,symbol))+1:02d} // {wid.upper()}").classes("ds-eyebrow")
-                ui.label(symbol).classes("symbol").style(f"font-size:30px;color:{color}")
-                ui.label(title).classes("font-black text-base")
-                ui.label(desc).classes("desc")
-                ui.button("SELECT WORLD ↗", on_click=lambda w=wid: set_theme(w)).classes("ds-btn-outline w-full")
-    with ui.column().classes("ds-shell w-full"):
-        ui.separator().classes("my-8")
-        ui.label("Your selected world colour is saved in this browser and used across the Python-built pages.").classes("ds-note w-full")
-        footer()
-    live_tools()
+    original_page("anime-worlds.html")
+
 
 @ui.page("/shadow-hunt")
+@ui.page("/shadow-hunt.html")
 def shadow_hunt_page():
-    shell("/shadow-hunt")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("SYSTEM // REACTION TRAINING").classes("ds-kicker")
-        ui.label("SHADOW HUNT").style("font-size:clamp(42px,8vw,76px);font-weight:1000;letter-spacing:-.05em")
-        ui.label("Click the glowing orb as many times as you can in 30 seconds.").classes("text-grey-4")
-    name_input = ui.input("Hunter nickname (max 18 characters)", placeholder="Enter a nickname").props("maxlength=18").classes("w-full max-w-md")
-    score_label = ui.label("SCORE  0").classes("text-2xl font-black")
-    time_label = ui.label("TIME  30s").classes("ds-eyebrow")
-    status = ui.label("Enter a nickname and start your hunt.").classes("text-grey-4 text-sm")
-    score_state = {"score": 0, "seconds": 30, "active": False, "timer": None}
-    with ui.element("div").classes("ds-arena w-full"):
-        orb = ui.button("✦").classes("ds-orb").style("left:45%;top:42%")
-        orb.disable()
-    def move_orb():
-        orb.style(f"left:{random.randint(5,88)}%;top:{random.randint(5,72)}%")
-    def finish():
-        score_state["active"] = False
-        orb.disable()
-        name = clean_name(name_input.value)
-        earned = score_state["score"] * 10 + 25
-        try:
-            save_score(name, "shadow-hunt", score_state["score"], earned)
-            status.set_text(f"Hunt complete! {score_state['score']} points · {earned} XP added to the global board.")
-        except Exception:
-            status.set_text(f"Hunt complete! {score_state['score']} points. Global saving is waiting for the database connection.")
-        ui.notify("Hunt complete!", color="positive")
-    def tick():
-        if not score_state["active"]:
-            return
-        score_state["seconds"] -= 1
-        time_label.set_text(f"TIME  {score_state['seconds']}s")
-        if score_state["seconds"] <= 0:
-            score_state["timer"].cancel()
-            finish()
-    def hit():
-        if not score_state["active"]:
-            return
-        score_state["score"] += 1
-        score_label.set_text(f"SCORE  {score_state['score']}")
-        move_orb()
-    orb.on_click(hit)
-    def start():
-        if not clean_name(name_input.value):
-            ui.notify("Enter a nickname first.", color="warning")
-            return
-        if score_state["active"]:
-            return
-        score_state.update(score=0, seconds=30, active=True)
-        score_label.set_text("SCORE  0")
-        time_label.set_text("TIME  30s")
-        status.set_text("Hunt active — catch the shadow orb!")
-        orb.enable()
-        move_orb()
-        score_state["timer"] = ui.timer(1, tick)
-    ui.button("START HUNT", on_click=start).classes("ds-btn")
-    with ui.column().classes("ds-section w-full"):
-        leaderboard_panel("shadow-hunt")
-        ui.label("Hunter ranks are based on earned XP: E-Rank → D-Rank → C-Rank → B-Rank → A-Rank → S-Rank → Shadow Commander → Shadow Monarch.").classes("ds-note")
-    footer()
-    live_tools()
+    original_page("shadow-hunt.html")
+
 
 @ui.page("/minecraft")
+@ui.page("/minecraft.html")
 def minecraft_page():
-    shell("/minecraft")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("THE BLOCKY SIDE OF THE HUB").classes("ds-kicker")
-        ui.label("MINECRAFT").style("font-size:clamp(44px,8vw,78px);font-weight:1000;letter-spacing:-.05em")
-        ui.label("Survive. Explore. Build something ridiculous. This page is dedicated to the original Minecraft experience — no mods, no modpacks, just vanilla Minecraft.").classes("text-grey-4")
-        ui.label("VANILLA ONLY · SURVIVAL FIRST").classes("ds-tag")
-    with ui.column().classes("ds-section w-full"):
-        ui.label("THE VANILLA EXPERIENCE").classes("ds-section-head")
-        with ui.grid(columns=2).classes("w-full gap-4"):
-            cards = [
-                ("▦", "Survival", "Start with nothing, gather resources, craft your gear, build a base and work your way towards the End."),
-                ("⌂", "Building", "Make starter houses, mega bases, villages, farms and detailed interiors using blocks available in the base game."),
-                ("◇", "Exploration", "Find villages, shipwrecks, trial chambers, ancient cities, strongholds and new biomes."),
-                ("⌁", "Redstone", "Experiment with farms, doors, storage systems, item sorters and other contraptions using vanilla mechanics."),
-            ]
-            for symbol, title, desc in cards:
-                with ui.card().classes("ds-card"):
-                    ui.label(symbol).classes("text-3xl").style("color:var(--accent)")
-                    ui.label(title).classes("font-black text-lg")
-                    ui.label(desc).classes("text-grey-4 text-sm")
-    with ui.column().classes("ds-section w-full"):
-        ui.label("A CLASSIC SURVIVAL ROADMAP").classes("ds-section-head")
-        for num, title, desc in [
-            ("01 — START", "Collect wood, make tools and find food."),
-            ("02 — SETTLE", "Build shelter, mine ores and gear up."),
-            ("03 — PREPARE", "Explore, trade, enchant and find a stronghold."),
-            ("04 — CONQUER", "Reach the End, defeat the dragon and keep exploring."),
-        ]:
-            with ui.card().classes("ds-card w-full"):
-                ui.label(num).classes("ds-eyebrow")
-                ui.label(title).classes("font-black")
-                ui.label(desc).classes("text-grey-4 text-sm")
-        ui.label("Vanilla rule: Everything featured here should be achievable in unmodded Minecraft. Resource packs and shaders are optional visual changes; gameplay mods and modpack-only features are outside this page.").classes("ds-note")
-    footer()
-    live_tools()
+    original_page("minecraft.html")
+
 
 @ui.page("/settings")
+@ui.page("/settings.html")
 def settings_page():
-    shell("/settings")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("DISPLAY SETTINGS").classes("ds-kicker")
-        ui.label("GRAPHICS &\nPERFORMANCE").style("font-size:clamp(38px,7vw,68px);line-height:1;white-space:pre-line;font-weight:1000")
-        ui.label("Choose how much animation you want. Your settings are saved in this browser.").classes("text-grey-4")
-    current = app.storage.browser.get("graphics_preset", "balanced")
-    preset = ui.radio({"low": "LOW POWER", "balanced": "BALANCED", "high": "HIGH VISUALS"}, value=current).props("inline").classes("text-white")
-    switches = {}
-    with ui.card().classes("ds-card w-full"):
-        ui.label("CUSTOM CONTROLS").classes("ds-eyebrow")
-        for key, title, detail, default in [
-            ("embers", "Ember particles", "Floating sparks on the background.", True),
-            ("mist", "Animated mist", "Slow-moving background colour layers.", True),
-            ("scanlines", "Scanline overlay", "Subtle screen texture.", True),
-            ("reduced", "Reduced motion", "Stops decorative movement for a calmer experience.", False),
-        ]:
-            with ui.row().classes("ds-switch-row w-full"):
-                with ui.column().classes("gap-0"):
-                    ui.label(title).classes("font-bold")
-                    ui.label(detail).classes("text-xs text-grey-5")
-                switches[key] = ui.switch(value=app.storage.browser.get("setting_"+key, default))
-        message = ui.label("").classes("text-sm text-green-4")
-        def save_settings():
-            app.storage.browser["graphics_preset"] = preset.value
-            for key, control in switches.items():
-                app.storage.browser["setting_"+key] = control.value
-            message.set_text("Settings saved in this browser.")
-            ui.notify("Settings saved", color="positive")
-            ui.navigate.to("/settings")
-        with ui.row().classes("gap-3 mt-4"):
-            ui.button("SAVE SETTINGS", on_click=save_settings).classes("ds-btn")
-            ui.button("RESET TO BALANCED", on_click=lambda: (preset.set_value("balanced"), [switches[k].set_value(v) for k,v in {"embers":True,"mist":True,"scanlines":True,"reduced":False}.items()])).classes("ds-btn-outline")
-    ui.label("Recommended for slower devices: LOW POWER + Reduced motion. Decorative effects can be reduced, but exact FPS depends on the device and browser.").classes("ds-note w-full")
-    footer()
-    live_tools()
+    original_page("settings.html")
+
 
 @ui.page("/how-to")
+@ui.page("/how-to.html")
 def how_to_page():
-    shell("/how-to")
-    with ui.column().classes("ds-hero w-full"):
-        ui.label("QUICK GUIDE").classes("ds-kicker")
-        ui.label("HOW TO USE\nTHE HUB").style("font-size:clamp(38px,7vw,68px);line-height:1;white-space:pre-line;font-weight:1000")
-        ui.label("A quick guide to the main hub, all 19 worlds, graphics settings, Minecraft and Shadow Hunt.").classes("text-grey-4")
-    guide = [
-        ("01 // THEMES", "Choose your world", "Open WORLDS and choose from 19 universes, including anime, superheroes, Indian cinema, and the Human Life Speedrun. Your selection is saved in this browser."),
-        ("02 // NAVIGATION", "Move around the hub", "Use the navigation links at the top of every page to move between the main hub, worlds, Shadow Hunt, Minecraft, settings and this guide."),
-        ("03 // SOUND & EFFECTS", "Customize the atmosphere", "Use the music control to toggle the original ambient sound. Browser audio starts only after you choose to turn it on."),
-        ("04 // PROFILES", "Explore your identities", "The main hub includes a section for your gaming, anime and project identities. Add public profile links when they are ready; never share passwords."),
-        ("05 // SHADOW HUNT", "Play the mini-game", "Enter a nickname, start the round, then click the glowing shadow orb as quickly as you can. You have 30 seconds. Scores can be added to the shared leaderboard when its database is connected."),
-        ("06 // GRAPHICS", "Choose your performance level", "Open Graphics & Settings to select Low Power, Balanced or High Visuals and adjust individual effects."),
-    ]
-    with ui.grid(columns=2).classes("w-full gap-4"):
-        for number, title, desc in guide:
-            with ui.card().classes("ds-card"):
-                ui.label(number).classes("ds-eyebrow")
-                ui.label(title).classes("font-black text-lg")
-                ui.label(desc).classes("text-grey-4 text-sm")
-    footer()
-    live_tools()
+    original_page("how-to.html")
+
 
 if __name__ in {"__main__", "__mp_main__"}:
     ui.run(
