@@ -275,3 +275,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sidebar-visualizer{display:block;width:100%;height:42px;margin:2px 0 0;border:1px solid #382633;border-radius:7px;background:linear-gradient(180deg,#170c14,#0b080d)}
 .react-sidebar .sidebar-visualizer+small{margin:0;color:#8e7783;font-size:8px;letter-spacing:.12em}
 @media(max-width:650px){.sidebar-visualizer,.react-sidebar .sidebar-visualizer+small{display:none}}
+
+/* Theme-specific first-entry awakening restored from the original hub. */
+.awakening-react{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,#4b0c22 0%,#09060b 68%);animation:portal-fade .35s ease}
+.awakening-react-inner{width:min(650px,100%);text-align:center;padding:clamp(26px,7vw,60px);border:1px solid #793047;border-radius:18px;background:linear-gradient(145deg,#1c0b14ee,#09070bee);box-shadow:0 25px 100px #000b;animation:identity-enter .7s both}
+.awakening-react-inner h2{margin:18px 0;font-size:clamp(38px,8vw,76px);line-height:.98;letter-spacing:.045em;color:#fff;text-shadow:0 0 28px #ef376477}
+.awakening-react-inner p{max-width:460px;margin:0 auto;color:#c4aeb9;line-height:1.8}
+.awakening-react-inner button{margin-top:26px;padding:13px 22px;letter-spacing:.12em}
+.app-shell[data-theme="naruto"] .awakening-react{background:radial-gradient(ellipse at 50% 45%,#7a2b00 0%,#140800 68%)}
+.app-shell[data-theme="tensura"] .awakening-react{background:radial-gradient(ellipse at 50% 45%,#075a50 0%,#061311 68%)}
+.app-shell[data-theme="bleach"] .awakening-react{background:radial-gradient(ellipse at 50% 45%,#123b80 0%,#070a12 68%)}
+@media(prefers-reduced-motion:reduce){.awakening-react,.awakening-react-inner{animation:none}}
