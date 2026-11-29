@@ -487,3 +487,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #ff9fba;outline-offset:3p
 .live-tools-dock span svg{color:var(--world-accent)}
 @media(max-width:700px){.live-tools-dock{right:10px;bottom:10px;gap:8px;min-height:38px;padding:6px 9px}.live-tools-dock canvas{width:58px;height:20px}.live-tools-dock span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.live-tools-dock canvas{opacity:.65}}
+
+/* True brand-colour identity marks */
+.identity-logo{background:transparent!important}
+.identity-logo svg{width:100%;height:100%;max-width:112px;max-height:112px;overflow:visible}
+.identity-logo.social-github svg{filter:drop-shadow(0 3px 8px #ffffff22)}
+.identity-logo.social-roblox svg{filter:drop-shadow(0 3px 8px #ffffff24)}
+.identity-logo.social-discord svg{filter:drop-shadow(0 4px 12px #5865f277)}
+.identity-logo.social-instagram svg{filter:drop-shadow(0 4px 12px #e4405f66)}
+.identity-logo.social-youtube svg{filter:drop-shadow(0 4px 12px #ff003366)}
+.identity-logo.social-steam svg{filter:drop-shadow(0 4px 12px #66c0f466)}
