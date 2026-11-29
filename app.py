@@ -481,6 +481,9 @@ def native_nav(active: str = "") -> None:
         ui.label("DRAGONSLAYER // NAVIGATION").classes("ds-sidebar-title")
         for label, path in [("MAIN HUB","/"),("WORLDS","/anime-worlds"),("SHADOW HUNT","/shadow-hunt"),("MINECRAFT","/minecraft"),("SETTINGS","/settings"),("HOW TO USE","/how-to")]:
             ui.link(label, path).classes("w-full")
+        ui.label("AUDIO CONTROLS").classes("ds-sidebar-title")
+        native_music_button()
+        native_sfx_button()
         ui.button("CLOSE MENU", on_click=lambda: ui.run_javascript("document.getElementById('ds-sidebar').classList.remove('open');document.getElementById('ds-sidebar-backdrop').classList.remove('open')")).classes("ds-btn-outline")
 
 def native_shell(active: str = ""):
@@ -505,8 +508,9 @@ def native_live_tools() -> None:
 
 def native_music_button() -> None:
     state = {"on": False}
+    wants_music = bool(app.storage.user.get("music_enabled", False))
     volume = int(app.storage.user.get("music_volume", 18))
-    b = ui.button("♫ MUSIC: OFF").classes("ds-btn-outline")
+    b = ui.button("♫ MUSIC: TAP TO RESUME" if wants_music else "♫ MUSIC: OFF").classes("ds-btn-outline")
     level = ui.slider(min=0, max=60, value=volume).props("label label-always").classes("w-36")
     ui.label("VOLUME").classes("ds-eyebrow")
     def change_volume(value):
@@ -515,6 +519,7 @@ def native_music_button() -> None:
     level.on_value_change(lambda e: change_volume(e.value))
     def toggle():
         state["on"] = not state["on"]
+        app.storage.user["music_enabled"] = state["on"]
         if state["on"]:
             ui.run_javascript(f"""(()=>{{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(window.__dsMusic){{window.__dsMusic.ctx.resume();window.__dsMusic.master.gain.setTargetAtTime({volume/100:.3f},window.__dsMusic.ctx.currentTime,.2);return}}const c=new C(),m=c.createGain(),f=c.createBiquadFilter();m.gain.value={volume/100:.3f};f.type='lowpass';f.frequency.value=720;f.connect(m);m.connect(c.destination);[[65.41,.22,'sine'],[130.81,.12,'triangle'],[164.81,.075,'sine'],[196,.055,'sine'],[246.94,.025,'sine']].forEach(([hz,gain,type])=>{{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=hz;g.gain.value=gain;o.connect(g);g.connect(f);o.start()}});const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.075;lg.gain.value=95;lfo.connect(lg);lg.connect(f.frequency);lfo.start();window.__dsMusic={{ctx:c,master:m}}}})();""")
             b.text = "♫ MUSIC: ON"
@@ -637,8 +642,6 @@ def home_page():
                             ui.label("LINK NOT ADDED").classes("ds-eyebrow")
                         ui.button("COPY USERNAME", on_click=lambda u=username: ui.run_javascript(f"navigator.clipboard.writeText({u!r})")).classes("ds-btn-outline")
         with ui.row().classes("w-full items-center justify-center gap-3 flex-wrap"):
-            native_music_button()
-            native_sfx_button()
             share = ui.dialog()
             with share, ui.card().classes("ds-card"):
                 ui.label("SHARE THE HUB").classes("ds-eyebrow")
