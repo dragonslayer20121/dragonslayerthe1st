@@ -187,8 +187,42 @@ def theme_id() -> str:
 def theme_color() -> str:
     return WORLD_BY_ID[theme_id()][3]
 
+def adventure_progress() -> dict:
+    today = datetime.now().date().isoformat()
+    data = app.storage.user.get("adventure_progress", {})
+    if not isinstance(data, dict):
+        data = {}
+    if data.get("date") != today:
+        data["date"] = today
+        data["daily"] = {"hunt": 0, "portal": 0}
+    data.setdefault("visited", [])
+    data.setdefault("daily", {"hunt": 0, "portal": 0})
+    data.setdefault("achievements", [])
+    return data
+
+def save_adventure(data: dict) -> None:
+    visited = list(dict.fromkeys(x for x in data.get("visited", []) if x in WORLD_BY_ID))
+    data["visited"] = visited
+    achievements = set(data.get("achievements", []))
+    if len(visited) >= 1: achievements.add("first-step")
+    if len(visited) >= 5: achievements.add("world-hopper")
+    if int(data.get("daily", {}).get("portal", 0)) >= 1: achievements.add("portal-walker")
+    if len(visited) >= 3 and int(data.get("daily", {}).get("hunt", 0)) >= 1 and int(data.get("daily", {}).get("portal", 0)) >= 1:
+        achievements.add("daily-clear")
+    data["achievements"] = sorted(achievements)
+    app.storage.user["adventure_progress"] = data
+
+def record_adventure(kind: str, world: str | None = None) -> None:
+    data = adventure_progress()
+    if world in WORLD_BY_ID and world not in data["visited"]:
+        data["visited"].append(world)
+    if kind in {"hunt", "portal"}:
+        data["daily"][kind] = 1
+    save_adventure(data)
+
 def set_theme(value: str) -> None:
     if value in WORLD_BY_ID:
+        record_adventure("travel", value)
         app.storage.user["world_theme"] = value
         ui.notify(f"{WORLD_BY_ID[value][1]} selected", color="positive")
         ui.navigate.to("/")
@@ -508,7 +542,7 @@ def home_page():
                 ui.html("<h2 style='font-size:clamp(30px,6vw,56px);line-height:1.05;margin:12px 0'>ARISE,<br>SHADOW MONARCH</h2>")
                 ui.label("The portal is open. Your identities await beyond the shadows.").classes("text-sm text-grey-5")
                 ui.button("ENTER THE SHADOWS ↗", on_click=portal.close).classes("ds-btn")
-            ui.button("✦  OPEN CHARACTER PORTAL", on_click=portal.open).classes("ds-btn")
+            ui.button("✦  OPEN CHARACTER PORTAL", on_click=lambda: (record_adventure("portal"), portal.open())).classes("ds-btn")
         with ui.card().classes("ds-card w-full"):
             ui.label("A QUICK NOTE // WORK IN PROGRESS").classes("ds-eyebrow")
             ui.label("SITE NOTES").classes("text-lg font-black")
@@ -534,28 +568,36 @@ def home_page():
                 with ui.card().classes("ds-card"):
                     ui.label("DAILY MISSIONS").classes("ds-eyebrow")
                     ui.label("TODAY'S QUESTS").classes("text-sm font-black")
-                    quests = [("Visit the Worlds page","quest_worlds"),("Open Shadow Hunt","quest_hunt"),("Visit Minecraft","quest_minecraft")]
-                    progress = app.storage.user.get("daily_quests", {})
-                    for label, key in quests:
-                        checked = bool(progress.get(key, False))
-                        def mark(value, k=key):
-                            p = app.storage.user.get("daily_quests", {})
-                            p[k] = value; app.storage.user["daily_quests"] = p
-                        ui.checkbox(label, value=checked, on_change=lambda e,k=key: mark(e.value))
+                    progress = adventure_progress()
+                    visited_count = len(progress["visited"])
+                    hunt_done = bool(progress["daily"].get("hunt", 0))
+                    portal_done = bool(progress["daily"].get("portal", 0))
+                    for label, done, count in [
+                        ("Explore 3 different worlds", visited_count >= 3, f"{min(visited_count,3)}/3"),
+                        ("Complete a Shadow Hunt", hunt_done, "1/1" if hunt_done else "0/1"),
+                        ("Open an identity portal", portal_done, "1/1" if portal_done else "0/1"),
+                    ]:
+                        with ui.row().classes("w-full items-center justify-between"):
+                            ui.label(("✓  " if done else "◇  ") + label).classes("text-xs text-grey-4")
+                            ui.label(count).classes("ds-eyebrow")
                 with ui.card().classes("ds-card"):
                     ui.label("MILESTONES").classes("ds-eyebrow")
                     ui.label("ACHIEVEMENTS").classes("text-sm font-black")
-                    visits = app.storage.user.get("hub_visits", [])
-                    for label, threshold in [("FIRST STEP",1),("WORLD HOPPER",5),("MULTIVERSE EXPLORER",10)]:
-                        ui.label(("✓  " if len(visits)>=threshold else "◇  ")+label).classes("text-xs text-grey-5")
+                    progress = adventure_progress()
+                    unlocked = set(progress.get("achievements", []))
+                    for key, label in [("first-step","FIRST STEP"),("world-hopper","WORLD HOPPER"),("portal-walker","PORTAL WALKER"),("daily-clear","DAILY CLEAR")]:
+                        ui.label(("✓  " if key in unlocked else "◇  ")+label).classes("text-xs text-grey-5")
                 with ui.card().classes("ds-card"):
                     ui.label("CHARACTER VAULT").classes("ds-eyebrow")
                     ui.label("COLLECTION").classes("text-sm font-black")
+                    progress = adventure_progress()
+                    collection = [("Sung Jinwoo","♜","shadow"),("Rimuru","◉","tensura"),("Naruto","卍","naruto"),("Itachi","写","itachi"),("Spider-Man","蜘蛛","spider-verse"),("Steve","▦","minecraft")]
                     with ui.row().classes("w-full flex-wrap"):
-                        for name, symbol in [("Sung Jinwoo","♜"),("Rimuru","◉"),("Naruto","卍"),("Itachi","写"),("Spider-Man","蜘蛛"),("Steve","▦")]:
+                        for name, symbol, world_id in collection:
+                            found = world_id in progress["visited"]
                             with ui.column().classes("items-center p-2"):
-                                ui.label(symbol).classes("ds-symbol")
-                                ui.label(name).classes("text-xs")
+                                ui.label(symbol if found else "?").classes("ds-symbol")
+                                ui.label(name if found else "???").classes("text-xs")
         with ui.column().classes("ds-section w-full"):
             with ui.row().classes("ds-head w-full"):
                 ui.label("◆  MY IDENTITIES").classes("text-lg font-black")
@@ -629,6 +671,7 @@ def shadow_hunt_page():
                 earned = stats["score"] * 10 + 25
                 message.text = f"HUNT COMPLETE · {stats['score']} ORBS · +{earned} XP"
                 orb.style("display:none")
+                record_adventure("hunt")
                 try: save_score(stats["name"], "shadow-hunt", stats["score"], earned)
                 except Exception: pass
                 refresh_board()
