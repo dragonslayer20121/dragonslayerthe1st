@@ -114,3 +114,76 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .react-bars i { display: block; width: 2px; border-radius: 3px; background: #73d477; opacity: .85; }
 @media (max-width: 680px) { .minecraft-hero { padding: 48px 0 28px; } .minecraft-grid { grid-template-columns: 1fr; } .minecraft-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .minecraft-nav { align-items: flex-start; flex-direction: column; } .minecraft-steps { grid-template-columns: 1fr; } .minecraft-links { gap: 10px; } .minecraft-links a { font-size: .65rem; } }
+
+/* React-first routes and shared layout */
+.app-workspace{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
+.react-sidebar{display:flex;flex:0 0 205px;flex-direction:column;gap:9px;padding:18px 12px;border-right:1px solid #38202a;background:#0d090d;overflow:auto}
+.react-sidebar>b{font-size:10px;letter-spacing:.12em;color:#f5eaf0;margin-bottom:12px}
+.react-sidebar>small{margin-top:13px;color:#8e7783;font-size:9px;font-weight:900;letter-spacing:.16em}
+.react-sidebar>button{padding:9px 10px;text-align:left;border:1px solid #30202a;border-radius:8px;background:#151016;color:#c9b9c2;font-size:11px;cursor:pointer}
+.react-sidebar>button:hover{border-color:#8a2440;color:#fff}
+.react-sidebar>span{color:#ef9aaa;font-size:11px;line-height:1.5}
+.sidebar-clock{margin-top:auto;padding-top:20px;color:#9c8792;font-size:11px;font-variant-numeric:tabular-nums}
+.page-frame{flex:1;min-width:0;min-height:0;overflow:auto;background:#080609}
+.react-page{width:min(1100px,calc(100% - 36px));margin:0 auto;padding:34px 0 52px;color:#f8f3f5}
+.narrow-page{width:min(790px,calc(100% - 36px))}
+.hero-panel{position:relative;overflow:hidden;padding:clamp(30px,7vw,78px);border:1px solid #642137;border-radius:18px;background:radial-gradient(ellipse at 80% 20%,#501025 0,transparent 48%),linear-gradient(135deg,#1c0b14,#09070b 75%);text-align:left}
+.eyebrow{color:#ff7189;font-size:10px;font-weight:900;letter-spacing:.22em}
+.hero-panel h1,.page-intro h1{margin:16px 0;font-size:clamp(36px,7vw,72px);line-height:.98;letter-spacing:.025em}
+.hero-panel>p,.page-intro>p{max-width:660px;color:#bbaab3;line-height:1.8}
+.hero-panel blockquote{margin:24px 0;color:#e6bdc9;font-size:15px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.react-page button{border:1px solid #9a2948;border-radius:8px;padding:11px 14px;background:#721b35;color:white;font:inherit;font-size:10px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+.react-page button:hover{background:#922746}
+.react-page button:disabled{opacity:.45;cursor:not-allowed}
+.react-page button.secondary{background:#171018;border-color:#49303c;color:#e3d5dc}
+.content-section{margin-top:40px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.section-heading h2{font-size:17px;letter-spacing:.07em}
+.section-heading span{color:#927d88;font-size:9px;letter-spacing:.12em}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.feature-card,.identity-panel,.settings-card,.guide-card,.hunt-card{padding:20px;border:1px solid #382633;border-radius:13px;background:linear-gradient(145deg,#171018,#0e0a10)}
+.feature-card>small,.guide-card>small{color:#ee7d96;font-size:9px;font-weight:900;letter-spacing:.16em}
+.feature-card h3{margin:10px 0;font-size:15px}
+.feature-card p,.identity-panel p,.guide-card p,.hunt-card p{color:#a99aa3;font-size:12px;line-height:1.75}
+.travel-display{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:17px 0;padding:14px;border:1px solid #492535;border-radius:9px;background:#210d17}
+.travel-display b{font-size:11px}.travel-display span{color:#d88da0;font-size:9px}
+.quest-row{display:flex;align-items:center;gap:10px;padding:8px 0;color:#c8bac2;font-size:11px}
+.quest-row input,.setting-row input{accent-color:#e43a60}
+.progress-track{height:6px;margin-top:12px;border-radius:9px;background:#38212c;overflow:hidden}
+.progress-track i{display:block;height:100%;background:#ed4166}
+.achievement-mark{color:#e7a4b4;font-size:10px;letter-spacing:.12em}
+.identity-panel{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.site-footer{margin-top:50px;padding:20px 0;border-top:1px solid #382633;color:#8d7c86;font-size:10px;line-height:2;letter-spacing:.12em;text-align:center}
+.site-footer b{color:#e5d7de}
+.page-intro{padding:25px 0 30px}
+.page-intro h1{font-size:clamp(32px,6vw,54px)}
+.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.world-card{display:flex;flex-direction:column;min-height:220px;padding:18px;border:1px solid #3c2632;border-radius:12px;background:linear-gradient(150deg,#1a1018,#0d0a0f)}
+.world-topline{display:flex;justify-content:space-between;color:#d58a9d;font-size:9px;letter-spacing:.12em}
+.world-topline b{font-size:20px;color:#f2b7c5}
+.world-card h2{margin:18px 0 8px;font-size:15px;line-height:1.35}
+.world-card p{flex:1;color:#aa9aa3;font-size:11px;line-height:1.7}
+.world-card button{align-self:flex-start;margin-top:10px}
+.settings-card h2{margin:22px 0 8px;font-size:15px}.settings-card h2:first-child{margin-top:0}
+.settings-card>p{color:#a99aa3;font-size:12px}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 26px}
+.preset-row button{background:#171018;border-color:#49303c;color:#c7b8c0}
+.preset-row button.selected{background:#67172f;border-color:#e24b6d;color:#fff}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #30212a}
+.setting-row span{display:grid;gap:5px}.setting-row b{font-size:12px}.setting-row small{color:#988791;font-size:10px}
+.settings-actions{margin-top:18px}.settings-tip{color:#a58e99;font-size:11px;line-height:1.7}
+.guide-list{display:grid;gap:11px;margin-bottom:22px}
+.guide-card h2{margin:8px 0;font-size:15px}
+.hunt-card{margin:14px 0}.hunt-controls{display:flex;gap:9px;flex-wrap:wrap}
+.hunt-controls input{flex:1;min-width:180px;padding:11px 12px;border:1px solid #4b3340;border-radius:8px;background:#0b080d;color:white}
+.hunt-stats{display:flex;gap:25px;margin:18px 0;color:#a9919c;font-size:10px;letter-spacing:.1em}
+.hunt-stats b{display:block;margin-top:5px;color:#fff;font-size:19px}
+.hunt-arena{position:relative;display:grid;place-items:center;min-height:290px;overflow:hidden;border:1px solid #482438;border-radius:12px;background:radial-gradient(circle at center,#31101e,#0a080c 70%)}
+.hunt-arena>p{color:#c39aa8;font-size:10px;font-weight:900;letter-spacing:.16em}
+.hunt-arena.active{cursor:crosshair}
+.hunt-orb{position:absolute;width:44px;height:44px;padding:0!important;border:1px solid #ffc2d0!important;border-radius:50%!important;background:radial-gradient(circle,#fff 0,#ff5a80 28%,#9b1438 70%)!important;box-shadow:0 0 28px #ff3b6b;transform:translate(-50%,-50%);font-size:18px!important}
+.leader-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #33232c;color:#d7c9d0;font-size:12px}
+.hunt-card>small{display:block;margin-top:12px;color:#998994;font-size:10px}
+@media(max-width:850px){.react-sidebar{flex-basis:165px}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.app-workspace{flex-direction:column}.react-sidebar{flex:0 0 auto;flex-direction:row;align-items:center;gap:7px;padding:8px;overflow-x:auto;border-right:0;border-bottom:1px solid #38202a}.react-sidebar>b,.react-sidebar>small,.react-sidebar>span,.sidebar-clock{display:none}.react-sidebar>button{flex:0 0 auto;padding:8px;font-size:9px}.react-page{padding-top:20px}.world-grid,.feature-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.identity-panel{align-items:flex-start;flex-direction:column}}
