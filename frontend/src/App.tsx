@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MinecraftPage from "./MinecraftPage";
 
 const pages = [
   { id: "home", label: "Main Hub", file: "index.html" },
@@ -53,15 +54,19 @@ export default function App() {
           ))}
         </nav>
       </header>
-      <section className="page-frame" aria-label={page.label}>
-        <iframe
-          key={page.id}
-          title={page.label}
-          src={`/legacy/${page.file}`}
-          loading="eager"
-          allow="autoplay; fullscreen"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+      <section className={page.id === "minecraft" ? "page-frame native-page-frame" : "page-frame"} aria-label={page.label}>
+        {page.id === "minecraft" ? (
+          <MinecraftPage />
+        ) : (
+          <iframe
+            key={page.id}
+            title={page.label}
+            src={`/legacy/${page.file}`}
+            loading="eager"
+            allow="autoplay; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        )}
       </section>
     </main>
   );
