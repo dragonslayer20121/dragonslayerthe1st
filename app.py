@@ -171,7 +171,7 @@ def footer() -> None:
 
 def nav(active: str = "") -> None:
     with ui.element("div").classes("ds-nav"):
-        ui.link("DRAGON", "/").classes("ds-brand").style("color:#fff")
+        ui.link("DRAGONSLAYER THE 1ST", "/").classes("ds-brand").style("color:#fff")
         with ui.row().classes("ds-navlinks"):
             items = [("MAIN HUB", "/"), ("WORLDS", "/anime-worlds"), ("SHADOW HUNT", "/shadow-hunt"), ("MINECRAFT", "/minecraft"), ("SETTINGS", "/settings"), ("HOW TO USE", "/how-to")]
             for label, href in items:
@@ -184,12 +184,21 @@ def shell(active: str = "") -> None:
 
 def live_tools() -> None:
     clock = ui.label("--:--:--").classes("ds-clock")
+    clock.props("id=ds-live-clock")
     with ui.element("div").classes("ds-clockbar"):
         with ui.element("div").classes("ds-visualizer"):
             for _ in range(9):
                 ui.element("i")
         clock
-    ui.timer(1, lambda: clock.set_text(datetime.now().astimezone().strftime("%H:%M:%S")))
+    ui.run_javascript("""
+      (() => {
+        const el = document.getElementById("ds-live-clock");
+        if (!el || el.dataset.clockReady) return;
+        el.dataset.clockReady = "1";
+        const update = () => { el.textContent = new Date().toLocaleTimeString([], {hour12:false}); };
+        update(); window.setInterval(update, 1000);
+      })();
+    """)
 
 def music_control() -> None:
     music = {"on": False}
@@ -199,7 +208,7 @@ def music_control() -> None:
         if music["on"]:
             ui.run_javascript("""
             (() => {
-              if (window.__dsMusic) { window.__dsMusic.ctx.resume(); return; }
+              if (window.__dsMusic) { window.__dsMusic.ctx.resume(); window.__dsMusic.master.gain.setTargetAtTime(0.16, window.__dsMusic.ctx.currentTime, 0.18); return; }
               const C = window.AudioContext || window.webkitAudioContext;
               if (!C) return;
               const ctx = new C(), master = ctx.createGain(), filter = ctx.createBiquadFilter();
@@ -215,7 +224,7 @@ def music_control() -> None:
             """)
             button.text = "♫ MUSIC: ON"
         else:
-            ui.run_javascript("if(window.__dsMusic){window.__dsMusic.master.gain.setTargetAtTime(0,window.__dsMusic.ctx.currentTime,.15);window.__dsMusic.ctx.suspend();}")
+            ui.run_javascript("if(window.__dsMusic){window.__dsMusic.master.gain.setTargetAtTime(0,window.__dsMusic.ctx.currentTime,.15);window.setTimeout(()=>window.__dsMusic?.ctx.suspend(),250);}")
             button.text = "♫ MUSIC: OFF"
     button.on_click(toggle)
 
@@ -295,7 +304,7 @@ def home_page():
             ui.label("WORK IN PROGRESS")
         with ui.card().classes("ds-card w-full"):
             ui.label("A QUICK NOTE").classes("ds-eyebrow")
-            ui.label("I’m still adding links and checking that everything works well on phones. Some things may change as I go.").classes("text-grey-4")
+            ui.label("A personal hub for anime worlds, games, Minecraft and projects. I’m refining the Python version before expanding it further.").classes("text-grey-4")
             with ui.row().classes("gap-2"):
                 for tag in ["GAMES", "ANIME", "MY LINKS"]:
                     ui.label(tag).classes("ds-tag")
