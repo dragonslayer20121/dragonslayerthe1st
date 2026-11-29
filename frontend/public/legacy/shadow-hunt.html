@@ -513,6 +513,8 @@ body.hunt-page .wrap>nav{margin-bottom:22px}
 </style>
   <link rel="stylesheet" href="world-theme.css">
   <script src="world-theme.js" defer></script>
+  <link rel="stylesheet" href="global-leaderboard.css">
+  <script src="global-leaderboard.js" defer></script>
 </head>
 <body class="hunt-page">
   <div class="animated-backdrop" aria-hidden="true"></div>
@@ -1120,6 +1122,11 @@ body.hunt-page .wrap>nav{margin-bottom:22px}
           scores.sort((a,b) => b.score - a.score);
           localStorage.setItem(storageKey, JSON.stringify(scores.slice(0,50)));
           renderLeaderboard();
+          if (window.DragonslayerLeaderboard) {
+            window.DragonslayerLeaderboard.submit({name:player,game:"shadow-hunt",score,xp:score*10+25}).then(result=>{
+              if(result.ok) message.textContent += " Global score submitted.";
+            });
+          }
         } catch {
           message.textContent += " (This browser blocked saving the leaderboard.)";
         }
