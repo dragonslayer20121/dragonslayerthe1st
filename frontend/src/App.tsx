@@ -23,7 +23,27 @@ const worlds = [
   ["minecraft","MINECRAFT — VANILLA SURVIVAL","Gather resources, build, explore and take on the Ender Dragon in pure vanilla Minecraft.","▦"]
 ] as const;
 
-type Page = "home" | "worlds" | "shadow" | "minecraft" | "settings" | "guide";
+const profiles = [
+  {name:"GitHub",icon:"github",color:"ffffff",username:"dragonslayer20121",url:"https://github.com/dragonslayer20121"},
+  {name:"Roblox",icon:"roblox",color:"ffffff",username:"keshavthehindugod",url:""},
+  {name:"Discord",icon:"discord",color:"5865F2",username:"deaddragon987",url:""},
+  {name:"Instagram",icon:"instagram",color:"E4405F",username:"Aayush Anil · @dragonslayerthe1st",url:"https://www.instagram.com/dragonslayerthe1st/"},
+  {name:"YouTube",icon:"youtube",color:"FF0033",username:"@dragonslayer64",url:"https://www.youtube.com/@dragonslayer64"},
+  {name:"Steam",icon:"steam",color:"ffffff",username:"Not added yet",url:""},
+  {name:"More portals",icon:"plus",color:"EF3764",username:"Add another platform when ready",url:""}
+] as const;
+const portalCopy: Record<string,{title:string;kicker:string;description:string}> = {
+  shadow:{title:"SHADOW MONARCH",kicker:"SYSTEM // SHADOW AWAKENING",description:"The shadows answer. Your world begins now."},
+  naruto:{title:"SHINOBI LEGACY",kicker:"THE WILL OF FIRE NEVER FADES",description:"Your ninja way begins here. Believe it."},
+  "black-clover":{title:"WIZARD KING",kicker:"A GRIMOIRE HAS CHOSEN YOU",description:"Even without magic, your will can shake the kingdom."},
+  bleach:{title:"SOUL REAPER",kicker:"YOUR SPIRITUAL PRESSURE RISES",description:"Draw your blade. The boundary between worlds is waiting."},
+  tensura:{title:"RIMURU TEMPEST",kicker:"THE SLIME EVOLVES",description:"Gather your allies and build a nation beyond expectations."},
+  itachi:{title:"ITACHI UCHIHA",kicker:"CRIMSON EYES // SILENT CROWS",description:"Step into the shadows of the Uchiha prodigy."},
+  "spider-verse":{title:"SPIDER-VERSE",kicker:"ACROSS THE MULTIVERSE",description:"Step into a neon world of webs, colour, and comic-book style."},
+  minecraft:{title:"MINECRAFT // VANILLA",kicker:"YOUR WORLD. YOUR RULES.",description:"Gather, craft, build, explore, and write your own survival story."},
+  "berserk-guts":{title:"GUTS // THE BLACK SWORDSMAN",kicker:"THE STRUGGLE NEVER ENDS",description:"A dark fantasy world of hardship and unbreakable resolve."}
+};
+\ntype Page = "home" | "worlds" | "shadow" | "minecraft" | "settings" | "guide";
 const pages: {id:Page;label:string}[] = [
   {id:"home",label:"Main Hub"},{id:"worlds",label:"Worlds"},{id:"shadow",label:"Shadow Hunt"},
   {id:"minecraft",label:"Minecraft"},{id:"settings",label:"Settings"},{id:"guide",label:"How To Use"}
@@ -37,7 +57,7 @@ function readSettings() {
   catch { return {quality:"balanced",embers:true,mist:true,scanlines:true,reducedMotion:false}; }
 }
 
-function HomePage({go,world,setWorld}:{go:(p:Page)=>void;world:string;setWorld:(v:string)=>void}) {
+function HomePage({go,world,setWorld,openPortal}:{go:(p:Page)=>void;world:string;setWorld:(v:string)=>void;openPortal:()=>void}) {
   const current = worlds.find(w=>w[0]===world) ?? worlds[0];
   const [visited,setVisited] = useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("dragonslayerVisited")||"[]")}catch{return[]}});
   const travel = () => { const next=worlds[(worlds.findIndex(w=>w[0]===world)+1)%worlds.length]; setWorld(next[0]); const v=[...new Set([...visited,next[0]])];setVisited(v);localStorage.setItem("dragonslayerVisited",JSON.stringify(v)); };
@@ -52,7 +72,8 @@ function HomePage({go,world,setWorld}:{go:(p:Page)=>void;world:string;setWorld:(
       <article className="feature-card"><small>MILESTONES</small><h3>ACHIEVEMENTS</h3><p>{visited.length>0?"Explorer — you've visited a new world.":"First Steps — visit your first world."}</p><strong className="achievement-mark">{visited.length>0?"✦ UNLOCKED":"◇ LOCKED"}</strong></article>
       <article className="feature-card"><small>CHARACTER VAULT</small><h3>COLLECTION</h3><p>Explore the Worlds page to discover the universes in your collection.</p><button className="secondary" onClick={()=>go("worlds")}>OPEN COLLECTION</button></article>
     </div></section>
-    <section className="content-section"><div className="section-heading"><h2>◆ MY IDENTITIES</h2><span>PORTALS & LINKS</span></div><div className="identity-panel"><p>Your personal links section is being rebuilt in React. No placeholder links will be shown as if they were real.</p><button onClick={()=>go("guide")}>HOW TO USE THE HUB</button></div></section>
+    <section className="content-section" id="profiles"><div className="section-heading"><h2>◆ MY IDENTITIES</h2><span>SELECT A PORTAL TO ENTER</span></div><div className="identity-grid">{profiles.map(p=><article className="identity-card" key={p.name}><div className="identity-card-top"><span className="identity-logo">{p.icon==="plus"?"+":p.name.slice(0,1)}</span><b>{p.name}</b></div><p>{p.username}</p><div className="identity-actions"><button className="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(p.username);}}>COPY USERNAME</button>{p.url?<a href={p.url} target="_blank" rel="noreferrer">VISIT PORTAL ↗</a>:<span className="identity-missing">LINK NOT ADDED</span>}</div></article>)}</div><p className="identity-note">A couple of links are still missing. Don’t share passwords or private account details here.</p></section>
+    <section className="content-section"><div className="section-heading"><h2>✦ CHARACTER PORTAL</h2><span>OPEN YOUR CURRENT WORLD</span></div><div className="identity-panel"><p>Open the character portal for {current[1]} and its world-specific awakening text.</p><button onClick={openPortal}>OPEN CHARACTER PORTAL ↗</button></div></section>
     <footer className="site-footer">MADE BY AAYUSH<br/><b>OWNER: AAYUSH — DRAGONSLAYER THE 1ST</b><br/>COLLABORATORS: CHATGPT · JINWOO</footer>
   </div>;
 }
@@ -61,12 +82,12 @@ function WorldsPage({select}:{select:(id:string)=>void}) {
  return <div className="react-page"><div className="page-intro"><span className="eyebrow">MULTIVERSE SELECT // 019 WORLDS</span><h1>CHOOSE YOUR WORLD</h1><p>Choose a universe. Each world brings its own atmosphere and identity to your hub.</p></div><div className="world-grid">{worlds.map((w,i)=><article className="world-card" key={w[0]}><div className="world-topline"><span>WORLD {String(i+1).padStart(2,"0")}</span><b>{w[3]}</b></div><h2>{w[1]}</h2><p>{w[2]}</p><button onClick={()=>select(w[0])}>SELECT WORLD ↗</button></article>)}</div></div>;
 }
 
-function SettingsPage({settings,setSettings,music,setMusic}:{settings:any;setSettings:(s:any)=>void;music:boolean;setMusic:(v:boolean)=>void}) {
+function SettingsPage({settings,setSettings,music,setMusic,sfx,setSfx}:{settings:any;setSettings:(s:any)=>void;music:boolean;setMusic:(v:boolean)=>void;sfx:boolean;setSfx:(v:boolean)=>void}) {
  const update=(key:string,value:any)=>{const next={...settings,[key]:value};setSettings(next);localStorage.setItem("shadowHubSettingsV1",JSON.stringify(next));};
  return <div className="react-page narrow-page"><div className="page-intro"><span className="eyebrow">YOUR SPACE · YOUR RULES</span><h1>GRAPHICS & SETTINGS</h1><p>Choose how much animation you want. Your settings are saved in this browser.</p></div>
  <section className="settings-card"><h2>Graphics preset</h2><p>Pick the balance between visual effects and smoothness.</p><div className="preset-row">{[["low","LOW POWER"],["balanced","BALANCED"],["high","HIGH VISUALS"]].map(([v,l])=><button key={v} className={settings.quality===v?"selected":""} onClick={()=>update("quality",v)}>{l}</button>)}</div>
  <h2>Custom controls</h2>{[["embers","Ember particles","Floating sparks on the background."],["mist","Animated mist","Slow-moving background colour layers."],["scanlines","Scanline overlay","Subtle screen texture."],["reducedMotion","Reduced motion","Stops decorative movement."]].map(([k,l,d])=><label className="setting-row" key={k}><span><b>{l}</b><small>{d}</small></span><input type="checkbox" checked={!!settings[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
- <h2>Audio</h2><label className="setting-row"><span><b>Background music</b><small>Original ambient synth generated in the browser.</small></span><input type="checkbox" checked={music} onChange={e=>setMusic(e.target.checked)}/></label>
+ <h2>Audio</h2><label className="setting-row"><span><b>Background music</b><small>Original ambient synth generated in the browser.</small></span><input type="checkbox" checked={music} onChange={e=>setMusic(e.target.checked)}/></label><label className="setting-row"><span><b>Sound effects</b><small>Short synthesized UI sounds.</small></span><input type="checkbox" checked={sfx} onChange={e=>setSfx(e.target.checked)}/></label>
  <div className="settings-actions"><button onClick={()=>{const s={quality:"balanced",embers:true,mist:true,scanlines:true,reducedMotion:false};setSettings(s);localStorage.setItem("shadowHubSettingsV1",JSON.stringify(s));}}>RESET TO BALANCED</button></div><p className="settings-tip">Recommended for slower laptops: LOW POWER + Reduced motion.</p></section></div>;
 }
 
@@ -86,13 +107,13 @@ function ShadowHuntPage() {
 
 export default function App() {
  const [active,setActive]=useState<Page>(readPage);
- const [world,setWorld]=useState(()=>localStorage.getItem("dragonslayerTheme")||"shadow");
+ const [world,setWorld]=useState(()=>localStorage.getItem("identityHubTheme")||"shadow");
  const [settings,setSettings]=useState(readSettings);
- const [music,setMusic]=useState(()=>localStorage.getItem("dragonslayerMusic")==="on");
+ const [music,setMusic]=useState(()=>localStorage.getItem("dragonslayerMusic")==="on");\n const [sfx,setSfx]=useState(()=>localStorage.getItem("identityHubSfx")!=="off");\n const [portalOpen,setPortalOpen]=useState(false);\n const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>localStorage.getItem("dragonslayerSidebarCollapsed")==="on");
  const [time,setTime]=useState(new Date());
  useEffect(()=>{const sync=()=>setActive(readPage());addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync);},[]);
  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
- useEffect(()=>{localStorage.setItem("dragonslayerTheme",world);},[world]);
+ useEffect(()=>{localStorage.setItem("dragonslayerTheme",world);localStorage.setItem("identityHubTheme",world);},[world]);\n useEffect(()=>{localStorage.setItem("identityHubSfx",sfx?"on":"off");},[sfx]);\n useEffect(()=>{localStorage.setItem("dragonslayerSidebarCollapsed",sidebarCollapsed?"on":"off");},[sidebarCollapsed]);
  useEffect(()=>{localStorage.setItem("dragonslayerMusic",music?"on":"off");},[music]);
  useEffect(()=>{
    if(!music)return;
@@ -101,8 +122,8 @@ export default function App() {
    const notes=[110,164.81,220,261.63];const nodes=notes.map((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;o.detune.value=(i-1.5)*4;g.gain.value=.18/(i+1);o.connect(g);g.connect(master);o.start();return o;});
    return()=>{nodes.forEach(n=>n.stop());void ctx.close();};
  },[music]);
- const go=(p:Page)=>{location.hash=p;setActive(p);};
- const chooseWorld=(id:string)=>{setWorld(id);go(id==="minecraft"?"minecraft":"home");};
- const currentWorld=useMemo(()=>worlds.find(w=>w[0]===world)?.[1]??"SHADOW MONARCH",[world]);
- return <main className="app-shell"><header className="app-header"><a className="brand" href="#home">DRAGON<span>SLAYER</span><small> // THE 1ST</small></a><nav className="app-nav">{pages.map(p=><button key={p.id} className={active===p.id?"nav-button active":"nav-button"} onClick={()=>go(p.id)}>{p.label}</button>)}</nav></header><div className="app-workspace"><aside className="react-sidebar"><b>DRAGON SLAYER // HUB</b><small>AUDIO</small><button onClick={()=>setMusic(!music)}>♫ MUSIC: {music?"ON":"OFF"}</button><small>QUICK LINKS</small>{pages.filter(p=>p.id!=="home").map(p=><button key={p.id} onClick={()=>go(p.id)}>{p.label} ↗</button>)}<small>ACTIVE WORLD</small><span>{currentWorld}</span><div className="sidebar-clock">{time.toLocaleTimeString()}</div></aside><section className="page-frame">{active==="home"?<HomePage go={go} world={world} setWorld={setWorld}/>:active==="worlds"?<WorldsPage select={chooseWorld}/>:active==="shadow"?<ShadowHuntPage/>:active==="minecraft"?<MinecraftPage/>:active==="settings"?<SettingsPage settings={settings} setSettings={setSettings} music={music} setMusic={setMusic}/>:<GuidePage go={go}/>}</section></div></main>;
+ const go=(p:Page)=>{location.hash=p;setActive(p);setPortalOpen(false);};
+ const chooseWorld=(id:string)=>{setWorld(id);try{const v=JSON.parse(localStorage.getItem("dragonslayerVisited")||"[]");localStorage.setItem("dragonslayerVisited",JSON.stringify([...new Set([...v,id])]));}catch{}go(id==="minecraft"?"minecraft":"home");};
+ const currentWorld=useMemo(()=>worlds.find(w=>w[0]===world)?.[1]??"SHADOW MONARCH",[world]);\n useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setPortalOpen(false);};addEventListener("keydown",onKey);return()=>removeEventListener("keydown",onKey);},[]);
+ return <main className={"app-shell "+(sidebarCollapsed?"sidebar-is-collapsed":"")}><header className="app-header"><button className="brand logo-portal" onClick={()=>setPortalOpen(true)}>DRAGON<span>SLAYER</span><small> // THE 1ST</small></button><nav className="app-nav">{pages.map(p=><button key={p.id} className={active===p.id?"nav-button active":"nav-button"} onClick={()=>go(p.id)}>{p.label}</button>)}</nav></header><div className="app-workspace"><aside className="react-sidebar"><button className="sidebar-collapse" onClick={()=>setSidebarCollapsed(!sidebarCollapsed)} aria-label="Toggle sidebar">{sidebarCollapsed?"»":"«"}</button><b>DRAGON SLAYER // HUB</b><small>AUDIO</small><button onClick={()=>setMusic(!music)}>♫ MUSIC: {music?"ON":"OFF"}</button><button onClick={()=>setSfx(!sfx)}>◖ SFX: {sfx?"ON":"OFF"}</button><button onClick={()=>setSettings({...settings,embers:!settings.embers})}>✧ SHADOWS: {settings.embers?"ON":"OFF"}</button><small>QUICK LINKS</small>{pages.filter(p=>p.id!=="home").map(p=><button key={p.id} onClick={()=>go(p.id)}>{p.label} ↗</button>)}<small>ACTIVE WORLD</small><span>{currentWorld}</span><div className="sidebar-clock">{time.toLocaleTimeString()}</div></aside><section className="page-frame">{active==="home"?<HomePage go={go} world={world} setWorld={setWorld} openPortal={()=>setPortalOpen(true)}/>:active==="worlds"?<WorldsPage select={chooseWorld}/>:active==="shadow"?<ShadowHuntPage/>:active==="minecraft"?<MinecraftPage/>:active==="settings"?<SettingsPage settings={settings} setSettings={setSettings} music={music} setMusic={setMusic} sfx={sfx} setSfx={setSfx}/>:<GuidePage go={go}/>}</section></div>{portalOpen&&<div className="character-portal-react" role="dialog" aria-modal="true" aria-label="Character portal" onClick={e=>{if(e.target===e.currentTarget)setPortalOpen(false);}}><div className="portal-react-card"><button className="portal-react-close" onClick={()=>setPortalOpen(false)}>✕ CLOSE PORTAL</button><span className="eyebrow">{portalCopy[world]?.kicker||"SYSTEM // SHADOW AWAKENING"}</span><h2>{portalCopy[world]?.title||"SHADOW MONARCH"}</h2><p>{portalCopy[world]?.description||"The shadows answer. Your world begins now."}</p><button onClick={()=>setPortalOpen(false)}>RETURN TO THE HUB</button></div></div>}</main>;
 }
