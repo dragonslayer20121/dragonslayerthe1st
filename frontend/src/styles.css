@@ -270,3 +270,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .app-shell.reduce-effects .world-art img{transition:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.hero-panel:after{animation:none!important;transform:none!important}.world-art img{transition:none!important}}
 @media(max-width:650px){.world-art{opacity:.22}.hero-panel:after{opacity:.13}}
+
+/* Live audio analyser — bars react to the generated ambient soundtrack. */
+.sidebar-visualizer{display:block;width:100%;height:42px;margin:2px 0 0;border:1px solid #382633;border-radius:7px;background:linear-gradient(180deg,#170c14,#0b080d)}
+.react-sidebar .sidebar-visualizer+small{margin:0;color:#8e7783;font-size:8px;letter-spacing:.12em}
+@media(max-width:650px){.sidebar-visualizer,.react-sidebar .sidebar-visualizer+small{display:none}}
