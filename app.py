@@ -46,6 +46,11 @@ CSS = r"""
 body{background:radial-gradient(ellipse at 50% -20%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 52%),var(--bg)!important;color:var(--text)!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 .q-page{background:transparent!important}
 a{color:inherit;text-decoration:none}
+/* Override Quasar's default blue primary buttons with the active world accent. */
+.q-btn.bg-primary,.q-btn[style*="background-color: var(--q-primary)"]{background:var(--accent)!important;color:#090a0e!important}
+.q-btn.text-primary{color:var(--accent)!important}
+.q-btn.bg-primary .q-btn__content{color:#090a0e!important}
+.q-btn:before{box-shadow:none}
 .ds-shell{width:min(1180px,calc(100% - 34px));margin:0 auto}
 .ds-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ds-brand{font-size:15px;font-weight:950;letter-spacing:.14em;color:#fff}
