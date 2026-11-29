@@ -454,7 +454,18 @@ a{color:inherit;text-decoration:none}
 
 def native_theme_css() -> None:
     color = theme_color()
-    ui.add_head_html(NATIVE_CSS + f'<style>:root{{--accent:{color}}}</style><meta name="theme-color" content="{color}">')
+    index = next((i for i, world in enumerate(WORLD_DATA) if world[0] == theme_id()), 0)
+    art_col, art_row = index % 4, index // 4
+    art_style = (
+        "<style>"
+        f":root{{--accent:{color};--accent-soft:{color}24}}"
+        "body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
+        "background-image:linear-gradient(180deg,#080609a8,#080609e8),url('/art/worlds/worlds.svg');"
+        "background-size:100% 100%,400% 500%;background-repeat:no-repeat;"
+        f"background-position:center,{art_col * 33.3333:.3f}% {art_row * 25:.1f}%;opacity:.62}}"
+        "</style>"
+    )
+    ui.add_head_html(NATIVE_CSS + art_style + f'<meta name="theme-color" content="{color}">')
 
 def native_nav(active: str = "") -> None:
     with ui.row().classes("ds-nav w-full items-center justify-between"):
