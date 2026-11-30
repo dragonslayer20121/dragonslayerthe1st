@@ -425,15 +425,19 @@ a{color:inherit;text-decoration:none}
 .ds-card p{font-size:12px;line-height:1.7;color:#b5aab4;margin:6px 0 12px}
 .ds-symbol{font-size:26px;color:var(--accent);font-weight:950}
 .ds-eyebrow{font-size:9px;color:var(--accent);font-weight:900;letter-spacing:.17em}
-/* Every Quasar button follows the selected world's accent; no default blue remains. */
+/* Force Quasar's primary palette and every button state to use the active world accent. */
+:root{--q-primary:var(--accent)!important}
 .q-btn:not(.ds-orb){border-radius:999px!important;font-weight:850!important;letter-spacing:.045em;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
-.q-btn:not(.ds-orb):not(.ds-btn):not(.ds-btn-outline){color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 58%,transparent)!important;background:color-mix(in srgb,var(--accent) 11%,#100d12)!important}
+.q-btn:not(.ds-orb),.q-btn:not(.ds-orb).bg-primary,.bg-primary{background-color:var(--accent)!important;background-image:none!important;border-color:var(--accent)!important;color:#080609!important}
+.q-btn:not(.ds-orb) .q-btn__content,.q-btn:not(.ds-orb) .q-icon{color:inherit!important}
+.q-btn:not(.ds-orb):not(.ds-btn):not(.ds-btn-outline){background:color-mix(in srgb,var(--accent) 13%,#100d12)!important;border:1px solid color-mix(in srgb,var(--accent) 72%,transparent)!important;color:var(--accent)!important}
 .q-btn:not(.ds-orb):hover{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 25%,transparent)!important;transform:translateY(-1px)}
-.q-btn.ds-btn,.ds-btn{background:var(--accent)!important;border:1px solid var(--accent)!important;color:#080609!important;font-weight:950!important;letter-spacing:.08em;border-radius:999px!important;padding:8px 16px!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 22%,transparent)!important}
-.q-btn.ds-btn .q-btn__content{color:#080609!important}
-.q-btn.ds-btn-outline,.ds-btn-outline{border:1px solid color-mix(in srgb,var(--accent) 72%,transparent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,#100d12)!important;border-radius:999px!important;font-weight:900!important}
-.q-btn.ds-btn-outline .q-btn__content{color:var(--accent)!important}
-.q-btn.ds-btn-outline:hover{background:color-mix(in srgb,var(--accent) 22%,#100d12)!important}
+.q-btn.ds-btn,.ds-btn{background:var(--accent)!important;background-color:var(--accent)!important;border:1px solid var(--accent)!important;color:#080609!important;font-weight:950!important;letter-spacing:.08em;border-radius:999px!important;padding:8px 16px!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 22%,transparent)!important}
+.q-btn.ds-btn .q-btn__content,.q-btn.ds-btn .q-icon{color:#080609!important}
+.q-btn.ds-btn-outline,.ds-btn-outline{border:1px solid color-mix(in srgb,var(--accent) 72%,transparent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,#100d12)!important;background-color:color-mix(in srgb,var(--accent) 12%,#100d12)!important;border-radius:999px!important;font-weight:900!important}
+.q-btn.ds-btn-outline .q-btn__content,.q-btn.ds-btn-outline .q-icon{color:var(--accent)!important}
+.q-btn.ds-btn-outline:hover{background:color-mix(in srgb,var(--accent) 22%,#100d12)!important;background-color:color-mix(in srgb,var(--accent) 22%,#100d12)!important}
+.q-btn:before{box-shadow:none!important}
 .ds-navlinks a.active{border-color:var(--accent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
 .ds-note{border-left:3px solid var(--accent);background:#ffffff08;padding:14px 17px;border-radius:0 12px 12px 0;color:#c0b5be;font-size:12px;line-height:1.7}
 .ds-footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 35px;text-align:center;color:#827782;font-size:10px;line-height:2;letter-spacing:.1em}
@@ -480,7 +484,7 @@ def native_theme_css() -> None:
     art_opacity = ".34" if preset == "low" else ".62"
     art_style = (
         "<style>"
-        f":root{{--accent:{color};--accent-soft:{color}24}}"
+        f":root{{--accent:{color};--accent-soft:{color}24;--q-primary:{color}!important}}"
         "body:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;"
         "background-image:linear-gradient(180deg,#080609a8,#080609e8),url('/art/worlds/worlds.svg');"
         "background-size:100% 100%,400% 500%;background-repeat:no-repeat;"
