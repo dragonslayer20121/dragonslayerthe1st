@@ -2,31 +2,33 @@
 
 Aayush's personal hub for anime worlds, games, projects and social links.
 
-## Current site
+## Stack
 
-The original static HTML/CSS/JavaScript website remains at the repository root and is kept intact as a rollback version.
+- Frontend: React, TypeScript and Vite, with the original static pages retained during the UI migration.
+- Backend: Java 21 and Spring Boot.
+- Database: PostgreSQL.
+- Deployment: Docker on Render. Spring Boot serves the built frontend and API from one origin.
 
-## React migration
+## Local development
 
-The new React + TypeScript + Vite application lives in `frontend/`.
-
-- React navigation shell with responsive page tabs.
-- All six original pages are preserved in `frontend/public/legacy/` so existing game logic, settings, content and page-specific effects continue to work while the migration proceeds.
-- The migrated copy includes a self-contained ambient audio fallback, so it does not depend on a missing MP3 file.
-- GitHub Actions checks TypeScript and creates a production build on frontend changes.
-
-### Run locally
-
+Frontend:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### Render deployment settings (when ready)
+Backend (Java 21 and Maven required):
+```bash
+mvn spring-boot:run
+```
 
-- Root directory: `frontend`
-- Build command: `npm install && npm run build`
-- Publish directory: `dist`
+The API reads `DATABASE_URL` (Render PostgreSQL URL) or `JDBC_DATABASE_URL`. Without either, local development expects PostgreSQL at `localhost:5432/dragonslayer` with user/password `postgres`.
 
-Do not switch the Render service until the build workflow is green and the deployed preview has been checked. The original root-level site is intentionally preserved for rollback.
+## Render deployment
+
+Create or update a Docker web service using this repository and the root `Dockerfile`. Add the PostgreSQL connection string as the secret environment variable `DATABASE_URL`. The app listens on Render's `PORT`.
+
+The global leaderboard remains available at `/api/leaderboard`. Shadow Hunt XP is calculated by the server, not trusted from the browser.
+
+The original root-level GitHub Pages HTML files are retained separately as a rollback copy. Do not delete them until the Java-backed deployment and all pages have been checked.
