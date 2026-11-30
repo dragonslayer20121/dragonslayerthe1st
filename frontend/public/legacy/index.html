@@ -148,10 +148,10 @@
 
     .control-button{font-size:.68rem;letter-spacing:.06em;color:#d9c8d0;background:#170b11;border-color:#54202e}
     @keyframes awaken-in{from{opacity:0;transform:translateY(18px) scale(.98);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-    .animated-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.8;background:radial-gradient(ellipse at 18% 35%,#310b75a8 0%,transparent 38%),radial-gradient(ellipse at 78% 28%,#60051fa8 0%,transparent 42%),radial-gradient(ellipse at 55% 85%,#26085a8a 0%,transparent 45%),#080609;animation:none;will-change:auto}
+    .animated-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.8;background:radial-gradient(ellipse at 18% 35%,#7d102c99 0%,transparent 38%),radial-gradient(ellipse at 78% 28%,#3c071bba 0%,transparent 42%),radial-gradient(ellipse at 55% 85%,#8f071e66 0%,transparent 45%),#080609;animation:none;will-change:auto}
     .animated-backdrop:before,.animated-backdrop:after{content:"";position:absolute;inset:0;border-radius:0;filter:none;will-change:auto;animation:none}
-    .animated-backdrop:before{background:radial-gradient(ellipse at 25% 45%,#6b1cff45 0%,transparent 34%),radial-gradient(ellipse at 75% 55%,#ef17383b 0%,transparent 36%);animation:shadow-mist 19s ease-in-out infinite alternate}
-    .animated-backdrop:after{background:radial-gradient(ellipse at 60% 25%,#d20b3b25 0%,transparent 32%),radial-gradient(ellipse at 35% 80%,#3211a840 0%,transparent 38%);animation:shadow-mist 27s ease-in-out infinite alternate-reverse}
+    .animated-backdrop:before{background:radial-gradient(ellipse at 25% 45%,#ef17383b 0%,transparent 34%),radial-gradient(ellipse at 75% 55%,#8f071e40 0%,transparent 36%);animation:shadow-mist 19s ease-in-out infinite alternate}
+    .animated-backdrop:after{background:radial-gradient(ellipse at 60% 25%,#d20b3b25 0%,transparent 32%),radial-gradient(ellipse at 35% 80%,#8f071e38 0%,transparent 38%);animation:shadow-mist 27s ease-in-out infinite alternate-reverse}
     /* Selected-world character art is always visible behind the hub; no logo click needed. */
     .world-character-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-position:center 22%;background-size:cover;background-repeat:no-repeat;opacity:.48;filter:saturate(1.05);transition:background-image .25s ease,opacity .25s ease}
     .world-character-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,10,.72),rgba(5,5,10,.38) 55%,rgba(5,5,10,.58)),linear-gradient(0deg,rgba(5,5,10,.88),rgba(5,5,10,.14) 48%,rgba(5,5,10,.62))}
@@ -537,7 +537,14 @@ body.hunt-page .wrap>nav{margin-bottom:22px}
     @media(max-width:600px){.card{animation-duration:.35s}.site-sidebar{box-shadow:0 8px 24px #0008}.share-modal{background:#050308f2}}
     @media(prefers-reduced-motion:reduce){.travel-stage:before{animation:none!important}.travel-stage.traveling{animation:none!important}}
 
+
+/* Shadow Monarch atmosphere: replace the leftover violet haze with a restrained crimson aura. */
+body[data-theme="shadow"] .animated-backdrop{background:radial-gradient(ellipse at 18% 35%,#7d102c99 0%,transparent 38%),radial-gradient(ellipse at 78% 28%,#3c071bba 0%,transparent 42%),radial-gradient(ellipse at 55% 85%,#8f071e66 0%,transparent 45%),#080609}
+body[data-theme="shadow"] .animated-backdrop:before{background:radial-gradient(ellipse at 25% 45%,#ef17383b 0%,transparent 34%),radial-gradient(ellipse at 75% 55%,#8f071e40 0%,transparent 36%)}
+body[data-theme="shadow"] .animated-backdrop:after{background:radial-gradient(ellipse at 60% 25%,#d20b3b25 0%,transparent 32%),radial-gradient(ellipse at 35% 80%,#8f071e38 0%,transparent 38%)}
 </style>
+  <link rel="stylesheet" href="world-theme.css">
+  <script src="world-theme.js" defer></script>
   <link rel="stylesheet" href="global-leaderboard.css">
   <script src="global-leaderboard.js" defer></script>
 </head>
