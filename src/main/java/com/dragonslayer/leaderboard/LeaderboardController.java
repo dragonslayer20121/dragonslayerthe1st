@@ -32,6 +32,9 @@ public class LeaderboardController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> submitScore(@Valid @RequestBody ScoreSubmission submission) {
         String name = submission.name().trim().replaceAll("\\s+", " ");
+        if (!"shadow-hunt".equals(submission.game())) {
+            throw new InvalidScoreException("Unsupported game.");
+        }
         if (name.isBlank()) {
             throw new InvalidScoreException("A nickname is required.");
         }
